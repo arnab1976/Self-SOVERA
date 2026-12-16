@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: sovera-gateway
+    metrics_path: /metrics
+    static_configs: [{targets: ["api:8000"]}]
+  # Add your vLLM servers (they expose /metrics natively) and NVIDIA DCGM exporter:
+  # - job_name: vllm
+  #   static_configs: [{targets: ["vllm-a:8000", "vllm-b:8000"]}]
+  # - job_name: dcgm
+  #   static_configs: [{targets: ["dcgm-exporter:9400"]}]

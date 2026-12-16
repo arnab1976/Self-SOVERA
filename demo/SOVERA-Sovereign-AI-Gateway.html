@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOVERA — Private AI. Governed by design.</title>
+<style>
+:root{
+ --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7fb;--card:#fff;
+ --pri:#4f46e5;--pri2:#6366f1;--pri-s:#eef2ff;--acc:#10b981;--acc-s:#ecfdf5;--warn:#f59e0b;--warn-s:#fffbeb;--bad:#ef4444;--bad-s:#fef2f2;
+ --night:#0b1020;--night2:#111733;--glow:#7c83ff;--r:14px;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+h1,h2,h3,h4{margin:0 0 .4em;line-height:1.2;letter-spacing:-.01em}p{margin:0 0 .8em}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all .15s;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.3)}.btn-p:hover:not(:disabled){transform:translateY(-1px)}
+.btn-g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn-g:hover{border-color:#c7d2fe}
+.btn-d{background:var(--bad);color:#fff}.btn-a{background:var(--acc);color:#fff}
+.btn-s{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn-w{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:var(--ink2);white-space:nowrap}
+.t-ok{background:var(--acc-s);color:#047857}.t-warn{background:var(--warn-s);color:#b45309}.t-bad{background:var(--bad-s);color:#b91c1c}.t-pri{background:var(--pri-s);color:#4338ca}.t-cloud{background:#e0f2fe;color:#0369a1}
+.lv{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.lv0{background:#e0f2fe;color:#075985}.lv1{background:#e0e7ff;color:#3730a3}.lv2{background:#fef3c7;color:#92400e}.lv3{background:#fee2e2;color:#991b1b}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.hidden{display:none!important}
+
+/* ================= MARKETING SITE ================= */
+.site{background:var(--night);color:#e2e8f0}
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:22px;padding:14px 6vw;background:rgba(11,16,32,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.14em;color:#fff}
+.logo .mk{width:32px;height:32px}
+.logo small{display:block;font-size:10px;letter-spacing:.08em;color:#94a3b8;font-weight:500}
+.nav a{color:#cbd5e1;text-decoration:none;font-size:13.5px}.nav a:hover{color:#fff}
+.nav .sp{flex:1}
+.hero{position:relative;padding:90px 6vw 70px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:900px;height:900px;background:radial-gradient(circle,rgba(99,102,241,.35),transparent 60%);pointer-events:none}
+.hero:after{content:"";position:absolute;left:-200px;bottom:-300px;width:700px;height:700px;background:radial-gradient(circle,rgba(16,185,129,.18),transparent 60%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;position:relative;z-index:1}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:600;color:#c7d2fe;background:rgba(99,102,241,.14);border:1px solid rgba(129,140,248,.35);padding:5px 12px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:56px;color:#fff;letter-spacing:-.03em;margin-bottom:18px}
+.hero h1 .g{background:linear-gradient(90deg,#a5b4fc,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:18.5px;color:#cbd5e1;max-width:600px}
+.hero .ctas{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px;font-size:12.5px;color:#94a3b8}
+.trust span{display:flex;align-items:center;gap:6px}
+.mock{background:linear-gradient(180deg,#141b3a,#0e1430);border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:14px;transform:perspective(1400px) rotateY(-6deg) rotateX(3deg)}
+.mock .bar3{display:flex;gap:6px;margin-bottom:10px}.mock .bar3 i{width:10px;height:10px;border-radius:50%;background:#334155}
+.mk-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.mk-k{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px}
+.mk-k small{display:block;color:#94a3b8;font-size:10.5px}.mk-k b{color:#fff;font-size:18px}
+.mk-feed{background:rgba(255,255,255,.03);border-radius:10px;padding:8px;height:170px;overflow:hidden;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.mk-feed div{display:flex;gap:8px;align-items:center;padding:4px 2px;border-bottom:1px dashed rgba(255,255,255,.06);animation:slide .4s ease}
+@keyframes slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sec{padding:84px 6vw;position:relative}
+.sec.light{background:#fff;color:var(--ink)}
+.sec.soft{background:#f8fafc;color:var(--ink)}
+.sec h2{font-size:38px;letter-spacing:-.02em}
+.kick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#818cf8;margin-bottom:10px}
+.lead{font-size:17px;color:#94a3b8;max-width:720px}
+.light .lead,.soft .lead{color:var(--mut)}
+.prob{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.prob>div{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);border-radius:16px;padding:20px}
+.prob b{display:block;color:#fff;font-size:16px;margin:10px 0 6px}.prob p{color:#94a3b8;font-size:13.5px;margin:0}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(99,102,241,.16)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.feat .f{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;transition:all .2s}
+.feat .f:hover{box-shadow:var(--sh);transform:translateY(-3px);border-color:#c7d2fe}
+.feat .f .ic{background:var(--pri-s)}.feat h3{font-size:17px;margin-top:12px}.feat p{color:var(--mut);font-size:13.5px;margin:0}
+.how{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:34px;counter-reset:s}
+.how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.how div:before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:16px;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.how b{display:block;margin:6px 0 4px}.how p{font-size:13px;color:var(--mut);margin:0}
+.flow{margin-top:36px;background:var(--night2);border-radius:20px;padding:20px;border:1px solid rgba(255,255,255,.06)}
+.flow svg{width:100%;height:auto;display:block}
+.sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.checks{list-style:none;padding:0;margin:18px 0 0}.checks li{padding:8px 0 8px 30px;position:relative;color:#cbd5e1}
+.checks li:before{content:"✓";position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:rgba(16,185,129,.18);color:#34d399;display:grid;place-items:center;font-size:11px;font-weight:800}
+.shield{border-radius:20px;background:linear-gradient(160deg,#151c42,#0e1430);border:1px solid rgba(255,255,255,.08);padding:24px}
+.shield .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.plan{border:1px solid var(--line);border-radius:18px;padding:26px;background:#fff;position:relative}
+.plan.hot{border:2px solid var(--pri);box-shadow:0 20px 50px rgba(79,70,229,.16)}
+.plan .badge{position:absolute;top:-12px;right:20px;background:var(--pri);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:20px}.plan .pr{font-size:15px;color:var(--mut);margin-bottom:14px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px}.plan li{padding:6px 0 6px 24px;position:relative;font-size:13.5px}
+.plan li:before{content:"✓";position:absolute;left:0;color:var(--acc);font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.stat{border-left:3px solid var(--pri);padding:6px 16px}.stat b{font-size:30px;display:block;color:#fff}.stat span{color:#94a3b8;font-size:13px}
+.cta-band{border-radius:24px;padding:46px;background:linear-gradient(135deg,#312e81,#4f46e5 50%,#0f766e);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta-band h2{color:#fff;font-size:32px}
+footer{padding:30px 6vw;color:#64748b;font-size:12.5px;border-top:1px solid rgba(255,255,255,.06)}
+.stack-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.stack-row span{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;color:var(--ink2)}
+
+/* ================= SIGN-IN ================= */
+.signin{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#fff}
+.signin .left{background:var(--night);color:#cbd5e1;padding:60px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.signin .left:before{content:"";position:absolute;right:-200px;top:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,.35),transparent 60%)}
+.signin .right{padding:60px;display:flex;flex-direction:column;justify-content:center;max-width:620px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.role{border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:#fff;transition:all .15s}
+.role:hover{border-color:#a5b4fc}.role.sel{border-color:var(--pri);background:var(--pri-s)}
+.role b{display:block;font-size:14px}.role span{font-size:12px;color:var(--mut)}
+
+/* ================= CONSOLE ================= */
+.console{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sb{background:var(--night);color:#cbd5e1;padding:16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.sb .logo{padding:4px 8px 18px;font-size:16px}
+.sb .grp{font-size:10.5px;letter-spacing:.14em;color:#64748b;font-weight:700;margin:14px 10px 6px}
+.sb button.ni{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:#cbd5e1;padding:9px 10px;border-radius:9px;font-size:13.5px;text-align:left}
+.sb button.ni:hover{background:rgba(255,255,255,.06)}
+.sb button.ni.on{background:linear-gradient(90deg,rgba(99,102,241,.35),rgba(99,102,241,.08));color:#fff;box-shadow:inset 2px 0 0 #818cf8}
+.sb button.ni .bd{margin-left:auto;background:#ef4444;color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px}
+.sb .ws{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:12px 8px 0;font-size:12px}
+.topb{display:flex;align-items:center;gap:12px;padding:12px 26px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topb h2{font-size:19px;margin:0}
+.topb .sp{flex:1}
+.envp{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--warn-s);color:#b45309;border:1px solid #fde68a}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#047857;background:var(--acc-s);padding:4px 10px;border-radius:999px;cursor:pointer;border:0}
+.live .dot{background:#10b981;animation:pl 1.4s infinite}.live.off{color:var(--mut);background:#f1f5f9}.live.off .dot{background:#94a3b8;animation:none}
+@keyframes pl{50%{opacity:.3}}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#818cf8,#34d399);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.pg{padding:22px 26px 60px;max-width:1500px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.kpi small{color:var(--mut);font-size:12px;font-weight:600}.kpi b{display:block;font-size:26px;margin-top:4px;letter-spacing:-.02em}
+.kpi .dl{font-size:12px;font-weight:600}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:16px;min-width:0}
+.cd h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.cd .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.cd .hd h3{margin:0}
+.sub2{color:var(--mut);font-size:12.5px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:9px 10px;border-bottom:1px solid var(--line);background:#f8fafc}
+table.t td{padding:10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+table.t tr:hover td{background:#fafbff}
+.tw{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.field{margin-bottom:12px}.field label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.inp{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13.5px;color:var(--ink)}
+.inp:focus{outline:2px solid #c7d2fe;border-color:#a5b4fc}
+textarea.inp{min-height:96px;resize:vertical}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;background:#cbd5e1;border:0;transition:background .2s;flex:0 0 38px}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--acc)}.sw.on:after{left:19px}
+.sw:disabled{opacity:.5;cursor:not-allowed}
+.bar{height:8px;background:#f1f5f9;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .5s}
+.pipe{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:14px}
+.ps{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:11px;background:#fff;min-height:64px;transition:all .25s}
+.ps b{display:block;font-size:12px}.ps .s{color:var(--mut);font-size:10.5px;margin-top:3px;word-break:break-word}
+.ps.run{border-color:var(--pri);box-shadow:0 0 0 3px rgba(99,102,241,.18)}.ps.ok{background:var(--acc-s);border-color:#a7f3d0}.ps.w{background:var(--warn-s);border-color:#fde68a}.ps.x{background:var(--bad-s);border-color:#fecaca}
+.term{background:var(--night);color:#cbd5e1;border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;height:250px;overflow:auto}
+.term .g{color:#6ee7b7}.term .y{color:#fcd34d}.term .r{color:#fca5a5}.term .b{color:#a5b4fc}.term .m{color:#64748b}
+.out{border:1px solid var(--line);border-radius:12px;padding:14px;min-height:120px;white-space:pre-wrap;word-break:break-word;font-size:13.5px;background:#fcfcff}
+.mx{width:100%;border-collapse:separate;border-spacing:0 6px}
+.mx th{font-size:11.5px;color:var(--mut);text-align:center;font-weight:600;padding:4px}
+.mx td{background:#f8fafc;padding:10px;text-align:center}.mx td:first-child{border-radius:10px 0 0 10px;text-align:left}.mx td:last-child{border-radius:0 10px 10px 0}
+.cell{border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;min-width:84px}
+.cell.y{background:var(--acc-s);color:#047857}.cell.n{background:var(--bad-s);color:#b91c1c}
+.cell.chg{outline:2px dashed var(--pri)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:100;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.modal{background:#fff;border-radius:18px;padding:24px;width:min(560px,92vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast div{background:var(--night);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:slide .3s;max-width:380px}
+.empty{color:var(--mut);text-align:center;padding:24px;font-size:13px}
+.tabs2{display:flex;gap:4px;background:#f1f5f9;padding:4px;border-radius:10px;width:max-content;margin-bottom:14px}
+.tabs2 button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.hb{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}
+.hb .tr{height:18px;background:#f1f5f9;border-radius:6px;overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:13px;border:1px solid}
+.alert.w{background:var(--warn-s);border-color:#fde68a}.alert.x{background:var(--bad-s);border-color:#fecaca}.alert.i{background:var(--pri-s);border-color:#c7d2fe}.alert.o{background:var(--acc-s);border-color:#a7f3d0}
+.lock{font-size:12px;color:#b45309;background:var(--warn-s);border:1px solid #fde68a;border-radius:8px;padding:6px 10px;display:inline-block;margin-bottom:10px}
+@media (max-width:1150px){.hero-grid,.sec-grid,.signin{grid-template-columns:1fr}.prob,.feat,.plans,.stats{grid-template-columns:1fr 1fr}.how{grid-template-columns:1fr 1fr}
+ .console{grid-template-columns:1fr}.sb{position:static;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid2e,.grid3{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(4,1fr)}.hero h1{font-size:40px}.mock{transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   BRAND
+   ============================================================ */
+const MARK=`<svg class="mk" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><path d="M20 3 L35 9 V20 C35 29 28.5 35 20 37 C11.5 35 5 29 5 20 V9 Z" fill="url(#lg)"/><path d="M13 21 l5 5 l9 -11" stroke="#0b1020" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO=(sub=true)=>`<div class="logo">${MARK}<div>SOVERA${sub?`<small>SOVEREIGN AI GATEWAY</small>`:""}</div></div>`;
+
+/* ============================================================
+   DOMAIN DATA
+   ============================================================ */
+const LV=["PUBLIC","INTERNAL","CONFIDENTIAL","RESTRICTED"];
+const lv=i=>`<span class="lv lv${i}">${LV[i]}</span>`;
+const S={
+ role:null,view:"site",page:"overview",live:true,tick:0,reqs:[],series:[],alerts:[],
+ tenants:[
+  {id:"retail",name:"Retail Banking Assistant",bu:"Retail Banking",cloud:false,floor:2,budget:2400000,used:0,cost:0,keys:["sk-sov-rtl-•••• 4F2A"]},
+  {id:"claims",name:"Claims Intelligence",bu:"General Insurance",cloud:false,floor:3,budget:1600000,used:0,cost:0,keys:["sk-sov-clm-•••• 91BC"]},
+  {id:"wealth",name:"Wealth RM Copilot",bu:"Wealth Management",cloud:false,floor:2,budget:1200000,used:0,cost:0,keys:["sk-sov-wlt-•••• 0D7E"]},
+  {id:"mktg",name:"Marketing Studio",bu:"Marketing",cloud:true,floor:0,budget:2000000,used:0,cost:0,keys:["sk-sov-mkt-•••• 6A13"]},
+  {id:"itsd",name:"IT Service Desk",bu:"Technology",cloud:true,floor:1,budget:1400000,used:0,cost:0,keys:["sk-sov-its-•••• C55D"]}],
+ endpoints:[
+  {id:"pa",name:"sov-pool-a",model:"Qwen2.5-7B-Instruct",engine:"vLLM 0.x",quant:"AWQ INT4",gpu:"2× L4 24GB",loc:"private",zone:"DC-Mumbai · GPU zone",up:true,ttft:[140,260],itl:[13,19],cin:.0006,cout:.0012,family:"qwen",prio:1},
+  {id:"pb",name:"sov-pool-b",model:"Llama-3.1-8B-Instruct",engine:"SGLang",quant:"FP16",gpu:"1× L40S 48GB",loc:"private",zone:"DC-Mumbai · GPU zone",up:true,ttft:[160,300],itl:[15,22],cin:.0008,cout:.0016,family:"llama",prio:2},
+  {id:"pc",name:"sov-pool-c",model:"Gemma-2-9B-it",engine:"vLLM 0.x",quant:"FP8",gpu:"1× L40S 48GB",loc:"private",zone:"DC-Hyderabad · GPU zone",up:true,ttft:[170,320],itl:[15,23],cin:.0008,cout:.0017,family:"gemma",prio:3},
+  {id:"cl",name:"cloud-approved-1",model:"Approved cloud LLM",engine:"Provider API",quant:"—",gpu:"—",loc:"cloud",zone:"India region · egress allow-list",up:true,ttft:[320,640],itl:[18,30],cin:.004,cout:.012,family:"cloud",prio:9}],
+ policy:{version:12,matrix:[[1,1],[1,1],[1,0],[1,0]],history:[{v:12,by:"Security Officer",at:"2026-12-09 11:42",note:"Restrict CONFIDENTIAL to private pools"},{v:11,by:"Security Officer",at:"2026-11-28 16:05",note:"Add Gemma pool to private chain"}]},
+ draft:null,clsDown:false,opaDown:false,bench:[],
+ retention:[90,90,180,2555]
+};
+const ROLES={
+ admin:{n:"Platform Administrator",i:"🛠️",d:"Models, endpoints, tenants, keys",ini:"PA",can:["overview","traffic","playground","models","policies","tenants","finops","bench","audit","settings"]},
+ sec:{n:"Security Officer",i:"🔐",d:"Routing policy, approvals, audit",ini:"SO",can:["overview","traffic","playground","models","policies","audit","settings"]},
+ fin:{n:"FinOps Analyst",i:"💰",d:"Budgets, cost, chargeback",ini:"FA",can:["overview","traffic","tenants","finops","audit"]},
+ dev:{n:"Application Developer",i:"👩‍💻",d:"Playground, API keys, models",ini:"AD",can:["overview","playground","models","tenants"]}};
+const NAV=[
+ ["MONITOR",[["overview","◫","Command center"],["traffic","⇄","Live traffic"]]],
+ ["BUILD",[["playground","▷","Playground"],["models","▦","Models & endpoints"]]],
+ ["GOVERN",[["policies","⛨","Routing policies"],["tenants","◎","Tenants & keys"],["audit","☰","Audit & compliance"]]],
+ ["OPTIMISE",[["finops","₹","FinOps & chargeback"],["bench","⚡","Benchmark lab"]]],
+ ["ADMIN",[["settings","⚙","Settings"]]]];
+const PAGE_T={overview:"Command center",traffic:"Live traffic",playground:"Playground",models:"Models & endpoints",policies:"Routing policies",tenants:"Tenants & API keys",audit:"Audit & compliance",finops:"FinOps & chargeback",bench:"Benchmark lab",settings:"Settings"};
+
+const DETECT=[
+ {e:"IN_PAN",re:/\b[A-Z]{5}[0-9]{4}[A-Z]\b/,l:3},{e:"IN_AADHAAR",re:/\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b/,l:3},
+ {e:"CARD_NUMBER",re:/\b(?:\d{4}[ -]){3}\d{4}\b/,l:3},{e:"BANK_ACCOUNT",re:/\b(?:a\/c|acct|account)\s*(?:no\.?|number)?\s*[:#]?\s*\d{9,18}\b/i,l:3},
+ {e:"IN_IFSC",re:/\b[A-Z]{4}0[A-Z0-9]{6}\b/,l:2},{e:"EMAIL",re:/\b[\w.+-]+@[\w-]+\.[\w.]+\b/,l:2},{e:"PHONE_IN",re:/\b(?:\+91[ -]?)?[6-9]\d{9}\b/,l:2}];
+const HINTS={qwen:"qwen2.5-7b-instruct",llama:"llama-3.1-8b-instruct",gemma:"gemma-2-9b-it",cloud:"cloud-approved (provider model)"};
+const PROMPTS=[
+ ["retail",2,"qwen","Summarise the customer's last three complaints about card declines."],
+ ["retail",1,"qwen","Explain the EMI debit failure on a/c no 123456789012 in simple words."],
+ ["claims",3,"llama","Summarise claim note: patient Aadhaar 2345 6789 0123 admitted 4 days."],
+ ["claims",2,"gemma","Draft a query letter to the hospital for missing discharge summary."],
+ ["wealth",2,"qwen","Prepare talking points for a portfolio review, client PAN ABCPK1234F."],
+ ["wealth",1,"llama","Compare large-cap and flexi-cap funds for a moderate-risk investor."],
+ ["mktg",0,"cloud","Write three taglines for the zero-fee savings account campaign."],
+ ["mktg",0,"qwen","Draft a reminder for Ravi, PAN ABCPK1234F, to complete KYC."],
+ ["mktg",1,"cloud","Rewrite the branch opening announcement in a warmer tone."],
+ ["itsd",1,"cloud","Generate troubleshooting steps for VPN disconnects on Windows."],
+ ["itsd",1,"qwen","Summarise yesterday's P2 incidents for the morning stand-up."],
+ ["retail",0,"cloud","Answer FAQ: what are the savings account interest rates?"]];
+
+/* ============================================================
+   DECISION ENGINE (mirrors product logic)
+   ============================================================ */
+function decide(q,matrix){
+ matrix=matrix||S.policy.matrix;
+ const t=S.tenants.find(x=>x.id===q.tenant);const r={detected:[],skipped:[]};
+ let det=-1;if(q.clsDown){det=3;r.clsErr=true}else DETECT.forEach(d=>{if(d.re.test(q.prompt)){r.detected.push(d.e);det=Math.max(det,d.l)}});
+ r.final=Math.max(q.declared,det,t.floor);
+ if(q.opaDown){r.decision="DENY_POLICY_ERROR";return r}
+ const cloudOK=matrix[r.final][1]&&t.cloud;
+ const eps=q.health||Object.fromEntries(S.endpoints.map(e=>[e.id,e.up]));
+ if(q.hint==="cloud"&&!cloudOK){r.decision="DENY_SENSITIVITY";r.reason=!t.cloud?"tenant not permitted to use cloud":"cloud not permitted for "+LV[r.final];return r}
+ const priv=S.endpoints.filter(e=>e.loc==="private").sort((a,b)=>(a.family===q.hint?-1:0)-(b.family===q.hint?-1:0)||a.prio-b.prio).map(e=>e.id);
+ let chain=q.hint==="cloud"?["cl",...priv]:[...priv,...(cloudOK?["cl"]:[])];
+ if(!cloudOK)chain=chain.filter(x=>x!=="cl");
+ r.chain=chain;
+ if(t.used+q.max>t.budget){r.decision="DENY_QUOTA";return r}
+ const pick=chain.find(id=>eps[id]);
+ r.skipped=pick?chain.slice(0,chain.indexOf(pick)):chain.filter(id=>!eps[id]);
+ if(!pick){r.decision="DENY_NO_COMPLIANT_ENDPOINT";return r}
+ r.ep=pick;const e=S.endpoints.find(x=>x.id===pick);const primary=chain[0]===pick;
+ r.decision=e.loc==="cloud"?(primary?"ALLOW_CLOUD":"FALLBACK_CLOUD"):(primary?"ALLOW_PRIVATE":"FALLBACK_PRIVATE");
+ return r;
+}
+const rnd=(a,b)=>Math.round(a+Math.random()*(b-a));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(Math.round(n));
+const inr=usd=>"₹"+(usd*84).toLocaleString("en-IN",{maximumFractionDigits:usd*84<100?2:0});
+const now=()=>new Date().toLocaleTimeString("en-IN",{hour12:false});
+const dtag=d=>{const c=d.startsWith("DENY")?"t-bad":d.startsWith("FALLBACK")?"t-warn":d.includes("CLOUD")?"t-cloud":"t-ok";return `<span class="tag ${c} mono" style="font-size:10.5px">${d}</span>`};
+function record(q,r,extra){
+ const t=S.tenants.find(x=>x.id===q.tenant);const e=r.ep&&S.endpoints.find(x=>x.id===r.ep);
+ let tin=0,tout=0,cost=0,ttft=0,lat=0;
+ if(e){tin=Math.ceil(q.prompt.length/3.8)+30;tout=rnd(80,Math.min(q.max,420));cost=(tin*e.cin+tout*e.cout)/1000;ttft=rnd(...e.ttft);lat=ttft+tout*rnd(...e.itl);t.used+=tin+tout;t.cost+=cost}
+ const rec={id:"req_"+Math.random().toString(36).slice(2,9).toUpperCase(),time:now(),ts:Date.now(),tenant:q.tenant,declared:q.declared,final:r.final,detected:r.detected||[],hint:q.hint,decision:r.decision,ep:r.ep||null,loc:e?e.loc:null,tin,tout,cost,ttft,lat,pv:"v"+S.policy.version,prompt:q.prompt,src:extra||"api",max:q.max};
+ S.reqs.unshift(rec);if(S.reqs.length>1500)S.reqs.pop();
+ return rec;
+}
+
+/* ============================================================
+   TRAFFIC ENGINE
+   ============================================================ */
+function genOne(){
+ const p=pick(PROMPTS);const q={tenant:p[0],declared:p[1],hint:p[2],prompt:p[3],max:pick([256,512,768,1024]),clsDown:S.clsDown,opaDown:S.opaDown};
+ const r=decide(q);const rec=record(q,r);
+ if(r.final>=2&&rec.loc==="cloud")S.alerts.unshift({t:now(),k:"x",m:"Residency violation detected"}); // never fires by design
+ if(r.decision==="DENY_NO_COMPLIANT_ENDPOINT"&&!S.alerts.find(a=>a.m.startsWith("No compliant")&&Date.now()-a.ts<15000))S.alerts.unshift({t:now(),ts:Date.now(),k:"x",m:"No compliant endpoint for "+LV[r.final]+" traffic — failing closed (503)"});
+ if(r.decision==="DENY_QUOTA"&&!S.alerts.find(a=>a.m.includes(q.tenant)&&Date.now()-a.ts<20000))S.alerts.unshift({t:now(),ts:Date.now(),k:"w",m:"Budget exhausted for tenant "+q.tenant});
+ S.alerts=S.alerts.slice(0,25);
+ return rec;
+}
+function seed(){
+ // ~6 minutes of history
+ const base=Date.now()-60*6000;
+ for(let i=0;i<60;i++){const n=rnd(6,14);const pt={req:0,priv:0,cloud:0,deny:0,cost:0,ttft:[]};
+  for(let k=0;k<n;k++){const rec=genOne();rec.ts=base+i*6000;rec.time=new Date(rec.ts).toLocaleTimeString("en-IN",{hour12:false});bucket(pt,rec)}S.series.push(pt)}
+ S.alerts.unshift({t:now(),ts:Date.now(),k:"o",m:"Policy v12 active — 4 sensitivity levels enforced"});
+}
+function bucket(pt,r){pt.req++;if(r.decision.startsWith("DENY"))pt.deny++;else if(r.loc==="cloud")pt.cloud++;else pt.priv++;pt.cost+=r.cost;if(r.ttft)pt.ttft.push(r.ttft)}
+function tickLive(){
+ if(!S.live||S.view!=="console")return;
+ S.tick++;const pt={req:0,priv:0,cloud:0,deny:0,cost:0,ttft:[]};const n=rnd(5,12);
+ for(let k=0;k<n;k++)bucket(pt,genOne());
+ S.series.push(pt);if(S.series.length>60)S.series.shift();
+ if(["overview","traffic","finops","audit"].includes(S.page))refresh();
+ // nav badges
+ const b=document.getElementById("alertbd");if(b){const c=S.alerts.filter(a=>a.k==="x"||a.k==="w").length;b.textContent=c;b.style.display=c?"":"none"}
+}
+setInterval(tickLive,3000);
+
+/* ============================================================
+   UI HELPERS
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const root=$("#root");
+function toast(m){const d=document.createElement("div");d.innerHTML=m;$("#toast").appendChild(d);setTimeout(()=>d.remove(),3600)}
+function modal(html){const m=document.createElement("div");m.className="modal-bg";m.innerHTML=`<div class="modal">${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
+function closeModal(){const m=document.querySelector(".modal-bg");if(m)m.remove()}
+function download(name,text,type="text/csv"){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("⬇ Downloaded <b>"+name+"</b>")}
+const can=p=>S.role&&ROLES[S.role].can.includes(p);
+const isRole=(...r)=>r.includes(S.role);
+
+/* charts */
+function areaChart(series,keys,colors,h=220){
+ const W=760,H=h,pad=30;const n=series.length;if(!n)return"";
+ const tot=series.map(p=>keys.reduce((a,k)=>a+p[k],0));const mx=Math.max(4,...tot)*1.15;
+ const x=i=>pad+i*(W-pad-8)/Math.max(n-1,1),y=v=>H-22-v/mx*(H-40);
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+ for(let i=0;i<=4;i++){const v=mx*i/4,yy=y(v);g+=`<line x1="${pad}" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="#eef2f7"/><text x="${pad-6}" y="${yy+4}" font-size="10" fill="#94a3b8" text-anchor="end">${Math.round(v)}</text>`}
+ let acc=series.map(()=>0);
+ keys.forEach((k,ki)=>{const top=series.map((p,i)=>acc[i]+p[k]);
+  const pts=top.map((v,i)=>`${x(i)},${y(v)}`).join(" ");const bot=acc.map((v,i)=>`${x(i)},${y(v)}`).reverse().join(" ");
+  g+=`<polygon points="${pts} ${bot}" fill="${colors[ki]}" opacity=".82"/>`;acc=top});
+ g+=`<text x="${pad}" y="${H-4}" font-size="10" fill="#94a3b8">−3 min</text><text x="${W-8}" y="${H-4}" font-size="10" fill="#94a3b8" text-anchor="end">now</text></svg>`;
+ return g;
+}
+function donut(parts,size=170){
+ const tot=parts.reduce((a,p)=>a+p[1],0)||1;let a0=-Math.PI/2;const R=size/2-12,cx=size/2,cy=size/2;let s=`<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px">`;
+ parts.forEach(([n,v,c])=>{if(!v)return;const a1=a0+v/tot*Math.PI*2;const big=a1-a0>Math.PI?1:0;
+  if(v===tot){s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c}" stroke-width="22"/>`}
+  else s+=`<path d="M${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)} A${R},${R} 0 ${big} 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)}" fill="none" stroke="${c}" stroke-width="22"/>`;a0=a1});
+ return s+`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${fmt(tot)}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="10.5" fill="#64748b">requests</text></svg>`;
+}
+function spark(vals,c="#6366f1"){const W=120,H=34,mx=Math.max(...vals,1);return `<svg viewBox="0 0 ${W} ${H}" style="width:120px;height:34px"><polyline fill="none" stroke="${c}" stroke-width="2" points="${vals.map((v,i)=>`${i*W/(vals.length-1||1)},${H-3-v/mx*(H-6)}`).join(" ")}"/></svg>`}
+
+/* ============================================================
+   MARKETING SITE
+   ============================================================ */
+function site(){
+ S.view="site";
+ root.innerHTML=`<div class="site">
+ <nav class="nav">${LOGO()}<span class="sp"></span>
+  <a href="#problem" onclick="scrollTo2(event,'problem')">Why SOVERA</a><a href="#features" onclick="scrollTo2(event,'features')">Platform</a><a href="#how" onclick="scrollTo2(event,'how')">How it works</a><a href="#trust" onclick="scrollTo2(event,'trust')">Security</a><a href="#editions" onclick="scrollTo2(event,'editions')">Editions</a>
+  <button class="btn btn-w btn-s" onclick="signin()">Sign in</button><button class="btn btn-p btn-s" onclick="signin()">Launch live demo →</button></nav>
+
+ <section class="hero"><div class="hero-grid"><div>
+  <div class="eyebrow">🛡️ Built for banks, insurers & regulated enterprises</div>
+  <h1>Private AI.<br><span class="g">Governed by design.</span></h1>
+  <p class="sub"><b style="color:#fff">SOVERA</b> is the sovereign AI gateway that lets every team use large language models — while customer data stays inside your boundary, every rupee of spend is accounted for, and every decision is provable to your auditors.</p>
+  <div class="ctas"><button class="btn btn-p" onclick="signin()">▶ Launch live demo</button><button class="btn btn-w" onclick="scrollTo2(event,'how')">See how it works</button></div>
+  <div class="trust"><span>🔒 Fail-closed data residency</span><span>📜 Policy-as-code</span><span>🔌 OpenAI-compatible</span><span>🏢 Deploys in your data centre</span></div>
+ </div>
+ <div class="mock"><div class="bar3"><i></i><i></i><i></i></div>
+  <div class="mk-kpis"><div class="mk-k"><small>Requests / min</small><b id="mk1">—</b></div><div class="mk-k"><small>Served privately</small><b id="mk2">—</b></div><div class="mk-k"><small>Residency violations</small><b style="color:#34d399">0</b></div></div>
+  <div class="mk-feed" id="mkfeed"></div></div>
+ </div></section>
+
+ <section class="sec" id="problem"><div class="kick">The problem</div><h2 style="color:#fff">GenAI is moving faster than your controls.</h2>
+  <p class="lead">Every business unit wants LLMs. Most regulated enterprises can't answer a simple question from their CISO: <i>“Did any customer PII reach an external model last quarter?”</i></p>
+  <div class="prob">
+   <div><div class="ic">🌐</div><b>Uncontrolled data egress</b><p>Prompts with customer data go straight to public APIs. No central check of what leaves.</p></div>
+   <div><div class="ic">💳</div><b>Shadow keys, surprise bills</b><p>API keys on team cards. No budgets, no chargeback, no forecast.</p></div>
+   <div><div class="ic">🧱</div><b>Every app rebuilds guardrails</b><p>Duplicate integrations, inconsistent redaction, slow delivery.</p></div>
+   <div><div class="ic">🕳️</div><b>No audit trail</b><p>Nobody can prove who sent what data to which model, under which rule.</p></div>
+  </div></section>
+
+ <section class="sec light" id="features"><div class="kick">The platform</div><h2>One control plane for every model, every team, every prompt.</h2>
+  <p class="lead">SOVERA sits between your applications and your models. Apps integrate once; security, FinOps and platform teams each get the controls they need.</p>
+  <div class="feat">
+   <div class="f"><div class="ic">🛡️</div><h3>Sovereign routing</h3><p>Sensitivity-aware routing that keeps CONFIDENTIAL and RESTRICTED data on private models — and fails closed if none is healthy.</p></div>
+   <div class="f"><div class="ic">🔎</div><h3>Built-in PII intelligence</h3><p>Detects PAN, Aadhaar, card and account numbers, IFSC, email and phone. Sensitivity can only go up, never down.</p></div>
+   <div class="f"><div class="ic">📜</div><h3>Policy-as-code with four-eyes</h3><p>Visual routing matrix backed by versioned OPA policies. Dry-run against real traffic, approve, roll back in one click.</p></div>
+   <div class="f"><div class="ic">💰</div><h3>FinOps & chargeback</h3><p>Atomic token budgets per tenant, cost per request, private-vs-cloud economics and one-click chargeback exports.</p></div>
+   <div class="f"><div class="ic">⚡</div><h3>Private inference, optimised</h3><p>Run open models (Qwen, Llama, Gemma) on vLLM or SGLang with AWQ / FP8 quantisation — benchmarked on your workload.</p></div>
+   <div class="f"><div class="ic">🧾</div><h3>Audit-ready by default</h3><p>Every request traceable to tenant, sensitivity, policy version, endpoint and decision. Evidence packs for auditors.</p></div>
+  </div>
+  <div class="stack-row"><span>vLLM</span><span>SGLang</span><span>Ollama</span><span>Open Policy Agent</span><span>Keycloak / Entra ID</span><span>Presidio</span><span>PostgreSQL</span><span>Redis</span><span>OpenTelemetry</span><span>Prometheus · Grafana</span><span>Kubernetes</span></div>
+ </section>
+
+ <section class="sec soft" id="how"><div class="kick">How it works</div><h2>From prompt to proof in milliseconds.</h2>
+  <div class="how">
+   <div><b>Authenticate</b><p>Tenant identified via SSO or client credentials.</p></div>
+   <div><b>Classify</b><p>PII detected; sensitivity = max(declared, detected, tenant floor).</p></div>
+   <div><b>Decide</b><p>Versioned policy picks compliant targets and checks budget atomically.</p></div>
+   <div><b>Route</b><p>Healthiest compliant endpoint, with same-tier failover.</p></div>
+   <div><b>Prove</b><p>Tokens, latency, cost and decision written to the audit trail.</p></div>
+  </div>
+  <div class="flow">${flowSVG()}</div>
+ </section>
+
+ <section class="sec" id="trust"><div class="sec-grid"><div><div class="kick">Security & compliance</div><h2 style="color:#fff">Designed for the questions your regulator will ask.</h2>
+  <p class="lead">SOVERA runs entirely inside your data centre or private cloud tenancy. Your data, models, policies and logs never leave your control.</p>
+  <ul class="checks"><li>Fail-closed routing — three independent controls must fail for data to leave</li><li>Supports DPDP Act, RBI IT & outsourcing and IRDAI cyber-security control themes</li><li>Prompt logging follows sensitivity: RESTRICTED stores hashes only</li><li>SSO with Entra ID / AD, MFA for admins, least-privilege roles</li><li>Append-only audit log with SIEM export</li></ul></div>
+  <div class="shield"><div style="font-weight:700;color:#fff;margin-bottom:8px">Sensitivity routing matrix</div>
+   ${LV.map((l,i)=>`<div class="row"><span>${lv(i)}</span><span style="color:#cbd5e1">${i>=2?"🔒 Private models only":"🔒 Private · ☁️ Approved cloud"}</span></div>`).join("")}
+   <div style="font-size:12px;color:#94a3b8;margin-top:12px">Customisable per tenant. Changes require four-eyes approval.</div></div></div>
+  <div class="stats"><div class="stat"><b>0</b><span>restricted requests allowed to leave the boundary</span></div><div class="stat"><b>1 API</b><span>OpenAI-compatible — existing SDKs just work</span></div><div class="stat"><b>4 weeks</b><span>to a proof of concept on your hardware</span></div><div class="stat"><b>100%</b><span>of requests in the audit trail</span></div></div>
+ </section>
+
+ <section class="sec light" id="editions"><div class="kick">Editions</div><h2>Start with a proof. Scale to the enterprise.</h2>
+  <div class="plans">
+   <div class="plan"><h3>SOVERA Launch</h3><div class="pr">4-week proof of concept</div><ul><li>Gateway on one GPU node</li><li>2 tenants · 4 sensitivity levels</li><li>2–3 open models, benchmark report</li><li>Signed success criteria & evidence pack</li></ul><button class="btn btn-g" style="width:100%" onclick="contact()">Talk to us</button></div>
+   <div class="plan hot"><span class="badge">Most popular</span><h3>SOVERA Enterprise</h3><div class="pr">Production platform licence</div><ul><li>Unlimited tenants and models</li><li>HA across GPU pools, DR-ready</li><li>Policy editor with four-eyes approval</li><li>FinOps chargeback & SIEM integration</li><li>SSO / Entra ID, RBAC, MFA</li></ul><button class="btn btn-p" style="width:100%" onclick="contact()">Request a proposal</button></div>
+   <div class="plan"><h3>SOVERA Sovereign+</h3><div class="pr">Enterprise + managed service</div><ul><li>24×7 L2/L3 operations by Feuji</li><li>Model onboarding & upgrades</li><li>Capacity planning & monthly FinOps reviews</li><li>Quarterly risk & compliance reports</li></ul><button class="btn btn-g" style="width:100%" onclick="contact()">Talk to us</button></div>
+  </div></section>
+
+ <section class="sec"><div class="cta-band"><div><h2>See SOVERA with your own scenarios.</h2><p style="margin:0;opacity:.9">Launch the live demo workspace now — synthetic data, real decision logic.</p></div><button class="btn" style="background:#fff;color:#312e81" onclick="signin()">▶ Launch live demo</button></div></section>
+ <footer>${LOGO(false)}<div style="margin-top:10px">SOVERA — Sovereign AI Gateway · A Feuji AI Practice product · © 2026. Demo environment uses synthetic data; performance and cost figures shown are illustrative until measured in your environment.</div></footer>
+ </div>`;
+ heroFeed();
+}
+function scrollTo2(e,id){if(e)e.preventDefault();const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth"})}
+function contact(){modal(`<h3>Talk to the SOVERA team</h3><p class="sub2">SOVERA is delivered by the Feuji AI Practice. Contact your Feuji account team to arrange a discovery workshop, a 4-week proof of concept, or a tailored proposal.</p><div class="alert i">💡 Tip: launch the live demo to walk stakeholders through the product before the workshop.</div><div style="text-align:right"><button class="btn btn-g" onclick="closeModal()">Close</button> <button class="btn btn-p" onclick="closeModal();signin()">Launch live demo</button></div>`)}
+let heroT=null;
+function heroFeed(){clearInterval(heroT);const f=()=>{if(S.view!=="site"||!$("#mkfeed")){clearInterval(heroT);return}
+  const r=genOne();const box=$("#mkfeed");const d=document.createElement("div");
+  d.innerHTML=`<span style="color:#64748b">${r.time}</span>${lv(r.final)}<span style="color:#e2e8f0;flex:1">${r.tenant}</span>${dtag(r.decision)}`;box.prepend(d);while(box.children.length>9)box.lastChild.remove();
+  const last=S.reqs.slice(0,60);$("#mk1").textContent=Math.round(last.length/3);const pv=last.filter(x=>x.loc==="private").length,sv=last.filter(x=>x.ep).length;$("#mk2").textContent=sv?Math.round(pv/sv*100)+"%":"—"};
+ f();heroT=setInterval(f,1100)}
+function flowSVG(){
+ const B=(x,y,w,t,s,c="#818cf8")=>`<rect x="${x}" y="${y}" width="${w}" height="54" rx="12" fill="#1a2250" stroke="${c}" stroke-width="1.2"/><text x="${x+w/2}" y="${y+24}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${t}</text><text x="${x+w/2}" y="${y+41}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${s}</text>`;
+ const p1="M120 110 H250 M370 110 H400",d1="M120,110 L250,110 L400,110 L560,110 L600,110 L640,60 L760,60";
+ return `<svg viewBox="0 0 900 226" font-family="Inter,Segoe UI,Arial">
+ ${B(10,83,110,"Your apps","OpenAI SDK","#94a3b8")}${B(150,83,100,"Identify","SSO · keys")}${B(270,83,110,"Classify","PII · level ↑")}${B(400,83,110,"Decide","OPA · budget")}${B(530,83,90,"Route","failover")}
+ ${B(680,20,200,"Private models","vLLM · SGLang · your GPUs","#34d399")}${B(680,146,200,"Approved cloud","PUBLIC / INTERNAL only","#f87171")}
+ <g stroke="#475569" stroke-width="1.5" fill="none"><path d="M120 110 H150 M250 110 H270 M380 110 H400 M510 110 H530"/><path d="M620 105 C650 105 650 47 680 47"/><path d="M620 115 C650 115 650 173 680 173" stroke-dasharray="4 4"/></g>
+ <circle r="6" fill="#34d399"><animateMotion dur="2.6s" repeatCount="indefinite" path="M65 110 H575 C650 105 650 47 780 47"/></circle>
+ <circle r="6" fill="#a5b4fc"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M65 110 H575 C650 105 650 47 780 47"/></circle>
+ <circle r="5" fill="#f87171" opacity="0"><set attributeName="opacity" to="1" begin="0.6s"/><animateMotion dur="3.4s" begin="0.6s" repeatCount="indefinite" path="M65 110 H575 C650 115 650 173 780 173"/></circle>
+ <text x="340" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">Green: RESTRICTED data → private models only · Red: INTERNAL data permitted to approved cloud</text></svg>`;
+}
+
+/* ============================================================
+   SIGN-IN
+   ============================================================ */
+let selRole="admin";
+function signin(){
+ S.view="signin";
+ root.innerHTML=`<div class="signin"><div class="left">${LOGO()}<div style="position:relative"><h2 style="color:#fff;font-size:34px">Private AI.<br>Governed by design.</h2><p style="color:#94a3b8;max-width:420px">You are entering the SOVERA demo workspace for <b style="color:#fff">Bank of Example (demo)</b>. All traffic is synthetic; decision logic is the real product logic.</p></div><div style="font-size:12px;color:#64748b">SOVERA by Feuji · Demo environment</div></div>
+ <div class="right"><h2 style="font-size:26px">Choose your role</h2><p class="sub2">Each role sees the console as it would in production — navigation and permissions change with the role.</p>
+ <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="role ${k===selRole?"sel":""}" onclick="selRole='${k}';signin()"><div style="font-size:22px">${r.i}</div><b>${r.n}</b><span>${r.d}</span></button>`).join("")}</div>
+ <div class="field"><label>Workspace</label><input class="inp" value="bank-of-example-demo" disabled></div>
+ <button class="btn btn-p" style="width:100%;justify-content:center;padding:13px" onclick="enter()">Enter demo workspace →</button>
+ <p class="sub2" style="margin-top:14px">In production, sign-in uses your enterprise SSO (Entra ID / AD via Keycloak) with MFA for administrators.</p>
+ <button class="btn btn-g btn-s" onclick="site()">← Back to website</button></div></div>`;
+}
+function enter(){S.role=selRole;S.view="console";S.page="overview";shell();toast(`Signed in as <b>${ROLES[S.role].n}</b>`)}
+
+/* ============================================================
+   CONSOLE SHELL
+   ============================================================ */
+function shell(){
+ const r=ROLES[S.role];
+ root.innerHTML=`<div class="console"><aside class="sb">${LOGO()}
+  ${NAV.map(([g,items])=>{const vis=items.filter(i=>can(i[0]));return vis.length?`<div class="grp">${g}</div>`+vis.map(([id,ic,n])=>`<button class="ni ${S.page===id?"on":""}" onclick="nav('${id}')"><span style="width:18px;text-align:center">${ic}</span>${n}${id==="overview"?`<span class="bd" id="alertbd" style="display:none">0</span>`:""}</button>`).join(""):""}).join("")}
+  <div class="ws"><div style="color:#fff;font-weight:600">Bank of Example (demo)</div><div style="color:#64748b">Region: India · Policy v${S.policy.version}</div><button class="btn btn-w btn-s" style="margin-top:10px" onclick="signin()">Switch role</button> <button class="btn btn-w btn-s" style="margin-top:10px" onclick="S.role=null;site()">Exit</button></div></aside>
+  <div><div class="topb"><h2 id="ptitle">${PAGE_T[S.page]}</h2><span class="envp">DEMO · SYNTHETIC DATA</span><span class="sp"></span>
+   <button class="live ${S.live?"":"off"}" onclick="S.live=!S.live;this.classList.toggle('off');this.lastChild.textContent=S.live?' Live traffic on':' Live traffic paused'"><span class="dot"></span><span> ${S.live?"Live traffic on":"Live traffic paused"}</span></button>
+   <div style="text-align:right;font-size:12px"><b>${r.n}</b><div class="sub2">demo.user@bank-example.in</div></div><div class="av">${r.ini}</div></div>
+  <div class="pg" id="page"></div></div></div>`;
+ render();
+}
+function nav(p){if(!can(p)){toast("🔒 Your role does not have access to this module");return}S.page=p;shell();window.scrollTo(0,0)}
+function render(){const el=$("#page");if(!el)return;el.innerHTML=PAGES[S.page]();const h=HOOK[S.page];if(h)h()}
+function refresh(){const h=LIVE[S.page];if(h)h()}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+const PAGES={},HOOK={},LIVE={};
+
+/* ---------- Command center ---------- */
+PAGES.overview=()=>`
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2"><div class="cd"><div class="hd"><h3>Traffic by outcome <span class="sub2">· last 3 minutes, 3-second buckets</span></h3><div class="legend"><span><i class="dot" style="background:#10b981"></i>Private</span><span><i class="dot" style="background:#60a5fa"></i>Approved cloud</span><span><i class="dot" style="background:#f87171"></i>Denied (fail closed / quota)</span></div></div><div id="area"></div></div>
+ <div class="cd"><div class="hd"><h3>Decisions</h3><span class="sub2">last 500</span></div><div style="display:flex;gap:16px;align-items:center" id="donut"></div></div></div>
+ <div class="grid3"><div class="cd"><div class="hd"><h3>Sensitivity mix</h3></div><div id="sens"></div></div>
+ <div class="cd"><div class="hd"><h3>Endpoint health</h3><button class="btn btn-g btn-s" onclick="nav('models')">Manage</button></div><div id="ephealth"></div></div>
+ <div class="cd"><div class="hd"><h3>Alerts & events</h3></div><div id="alerts" style="max-height:260px;overflow:auto"></div></div></div>
+ <div class="cd"><div class="hd"><h3>Tenant budget burn</h3><button class="btn btn-g btn-s" onclick="nav(can('finops')?'finops':'tenants')">Details</button></div><div id="burn"></div></div>`;
+LIVE.overview=()=>{
+ const L=S.reqs.slice(0,500),served=L.filter(r=>r.ep),priv=served.filter(r=>r.loc==="private");
+ const rpm=S.series.slice(-20).reduce((a,p)=>a+p.req,0);
+ const viol=S.reqs.filter(r=>r.final>=2&&r.loc==="cloud").length;
+ const ttfts=L.filter(r=>r.ttft&&r.loc==="private").map(r=>r.ttft).sort((a,b)=>a-b);const p95=ttfts.length?ttfts[Math.floor(ttfts.length*.95)]:0;
+ const spend=S.tenants.reduce((a,t)=>a+t.cost,0);
+ const sp=k=>S.series.slice(-20).map(p=>p[k]);
+ $("#kpis").innerHTML=[
+  ["Requests / min",rpm,spark(sp("req")),""],
+  ["Served on private models",served.length?Math.round(priv.length/served.length*100)+"%":"—",spark(sp("priv"),"#10b981"),""],
+  ["Residency violations",`<span style="color:#059669">${viol}</span>`,`<span class="tag t-ok">fail-closed active</span>`,""],
+  ["Private TTFT P95",p95+" ms",spark(S.series.slice(-20).map(p=>p.ttft.length?Math.max(...p.ttft):0),"#f59e0b"),""],
+  ["Spend today",inr(spend),spark(sp("cost"),"#8b5cf6"),""]].map(([a,b,c])=>`<div class="kpi"><small>${a}</small><b>${b}</b><div style="margin-top:6px">${c}</div></div>`).join("");
+ $("#area").innerHTML=areaChart(S.series,["priv","cloud","deny"],["#10b981","#60a5fa","#f87171"]);
+ const cnt={};L.forEach(r=>cnt[r.decision]=(cnt[r.decision]||0)+1);
+ const parts=[["ALLOW_PRIVATE",cnt.ALLOW_PRIVATE||0,"#10b981"],["FALLBACK_PRIVATE",cnt.FALLBACK_PRIVATE||0,"#34d399"],["ALLOW_CLOUD",cnt.ALLOW_CLOUD||0,"#60a5fa"],["FALLBACK_CLOUD",cnt.FALLBACK_CLOUD||0,"#93c5fd"],["DENY_SENSITIVITY",cnt.DENY_SENSITIVITY||0,"#fb923c"],["DENY_QUOTA",cnt.DENY_QUOTA||0,"#f59e0b"],["DENY_NO_COMPLIANT_ENDPOINT",cnt.DENY_NO_COMPLIANT_ENDPOINT||0,"#ef4444"],["DENY_POLICY_ERROR",cnt.DENY_POLICY_ERROR||0,"#b91c1c"]];
+ $("#donut").innerHTML=donut(parts)+`<div style="flex:1;font-size:11.5px">${parts.filter(p=>p[1]).map(p=>`<div style="display:flex;justify-content:space-between;gap:6px;padding:2px 0"><span><i class="dot" style="background:${p[2]}"></i> <span class="mono" style="font-size:10.5px">${p[0]}</span></span><b>${p[1]}</b></div>`).join("")}</div>`;
+ const sc=[0,0,0,0];L.forEach(r=>sc[r.final]++);const mx=Math.max(...sc,1);
+ $("#sens").innerHTML=sc.map((v,i)=>`<div class="hb" style="grid-template-columns:110px 1fr 50px"><span>${lv(i)}</span><div class="tr"><i style="width:${v/mx*100}%;background:${["#38bdf8","#818cf8","#f59e0b","#ef4444"][i]}"></i></div><b>${v}</b></div>`).join("")+`<div class="sub2" style="margin-top:8px">${L.filter(r=>r.final>r.declared).length} requests upgraded by PII detection or tenant floor</div>`;
+ $("#ephealth").innerHTML=S.endpoints.map(e=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9"><i class="dot" style="background:${e.up?"#10b981":"#ef4444"}"></i><div style="flex:1"><b style="font-size:13px">${e.name}</b><div class="sub2">${e.model} · ${e.loc==="cloud"?"☁️ cloud":"🔒 private"}</div></div><span class="tag ${e.up?"t-ok":"t-bad"}">${e.up?"healthy":"down"}</span></div>`).join("");
+ $("#alerts").innerHTML=S.alerts.length?S.alerts.map(a=>`<div class="alert ${a.k}"><span>${{x:"⛔",w:"⚠️",i:"ℹ️",o:"✅"}[a.k]}</span><div><div>${a.m}</div><div class="sub2">${a.t}</div></div></div>`).join(""):`<div class="empty">No alerts</div>`;
+ $("#burn").innerHTML=S.tenants.map(t=>{const p=Math.min(t.used/t.budget*100,100);return `<div class="hb" style="grid-template-columns:220px 1fr 160px"><span><b>${t.name}</b><div class="sub2">${t.bu}</div></span><div class="tr"><i style="width:${p}%;background:${p>90?"#ef4444":p>70?"#f59e0b":"#6366f1"}"></i></div><span style="text-align:right">${fmt(t.used)} / ${fmt(t.budget)} <span class="sub2">(${Math.round(p)}%)</span></span></div>`}).join("");
+};
+HOOK.overview=LIVE.overview;
+
+/* ---------- Live traffic ---------- */
+let trFilter={t:"",d:"",l:"",q:""};
+PAGES.traffic=()=>`<div class="cd"><div class="hd"><h3>Request stream</h3><div style="display:flex;gap:8px;flex-wrap:wrap">
+ <select class="inp" style="width:auto" onchange="trFilter.t=this.value;LIVE.traffic()"><option value="">All tenants</option>${S.tenants.map(t=>`<option value="${t.id}" ${trFilter.t===t.id?"selected":""}>${t.name}</option>`).join("")}</select>
+ <select class="inp" style="width:auto" onchange="trFilter.d=this.value;LIVE.traffic()"><option value="">All decisions</option>${["ALLOW","FALLBACK","DENY"].map(d=>`<option ${trFilter.d===d?"selected":""}>${d}</option>`).join("")}</select>
+ <select class="inp" style="width:auto" onchange="trFilter.l=this.value;LIVE.traffic()"><option value="">All levels</option>${LV.map((l,i)=>`<option value="${i}" ${trFilter.l===String(i)?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <div class="tw"><table class="t" id="trt"></table></div><div class="sub2" style="margin-top:8px">Click a row to open the request trace.</div></div>`;
+LIVE.traffic=()=>{const rows=S.reqs.filter(r=>(!trFilter.t||r.tenant===trFilter.t)&&(!trFilter.d||r.decision.startsWith(trFilter.d))&&(trFilter.l===""||r.final===+trFilter.l)).slice(0,120);
+ $("#trt").innerHTML=`<tr><th>Time</th><th>Request</th><th>Tenant</th><th>Declared → final</th><th>PII detected</th><th>Decision</th><th>Endpoint</th><th>TTFT</th><th>Tokens</th><th>Cost</th></tr>`+rows.map(r=>`<tr style="cursor:pointer" onclick="trace('${r.id}')"><td class="mono">${r.time}</td><td class="mono">${r.id}</td><td>${r.tenant}</td><td>${lv(r.declared)} → ${lv(r.final)}</td><td style="font-size:11.5px">${r.detected.join(", ")||"—"}</td><td>${dtag(r.decision)}</td><td>${r.ep?S.endpoints.find(e=>e.id===r.ep).name:"—"}</td><td>${r.ttft?r.ttft+" ms":"—"}</td><td>${r.tin+r.tout||"—"}</td><td>${r.cost?inr(r.cost):"—"}</td></tr>`).join("")};
+HOOK.traffic=LIVE.traffic;
+function trace(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;const t=S.tenants.find(x=>x.id===r.tenant);const e=r.ep&&S.endpoints.find(x=>x.id===r.ep);
+ const steps=[["Authenticate",`tenant ${t.name}`,"ok"],["Classify",(r.detected.join(", ")||"no PII")+` → ${LV[r.final]}`,r.final>r.declared?"w":"ok"],["Policy "+r.pv,r.decision.startsWith("DENY")&&r.decision!=="DENY_QUOTA"?r.decision:"compliant chain built",r.decision==="DENY_SENSITIVITY"||r.decision==="DENY_POLICY_ERROR"?"x":"ok"],["Budget",r.decision==="DENY_QUOTA"?"exceeded":"reserved "+r.max,r.decision==="DENY_QUOTA"?"x":"ok"],["Route",e?e.name:"no compliant endpoint",e?(r.decision.startsWith("FALLBACK")?"w":"ok"):"x"],["Audit","written","ok"]];
+ modal(`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Request trace</h3><span class="mono sub2">${r.id}</span></div>
+ <div style="margin:14px 0">${steps.map(([a,b,c])=>`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9"><span class="tag ${c==="ok"?"t-ok":c==="w"?"t-warn":"t-bad"}">${c==="ok"?"✓":c==="w"?"!":"✕"}</span><b style="width:120px">${a}</b><span>${b}</span></div>`).join("")}</div>
+ <div class="kv" style="display:grid;grid-template-columns:140px 1fr;gap:6px;font-size:13px"><b>Decision</b><span>${dtag(r.decision)}</span><b>Tokens</b><span>${r.tin} in / ${r.tout} out</span><b>TTFT / latency</b><span>${r.ttft||"—"} ms / ${r.lat||"—"} ms</span><b>Cost</b><span>${r.cost?inr(r.cost):"—"}</span><b>Prompt stored</b><span>${r.final>=3?'<span class="mono">sha256:'+Math.random().toString(16).slice(2,14)+'…</span> (hash only)':r.final===2?"redacted text":"full text"}</span></div>
+ <div style="text-align:right;margin-top:16px"><button class="btn btn-g" onclick="closeModal()">Close</button></div>`)}
+
+/* ---------- Playground ---------- */
+const PRESETS=[["PII auto-upgrade","mktg",0,"qwen","Draft a reminder for Ravi Kumar, PAN ABCPK1234F, about his pending KYC update."],["Approved cloud","mktg",1,"cloud","Write three taglines for our new zero-fee savings account campaign."],["Blocked cloud request","claims",3,"cloud","Summarise this claim: patient Aadhaar 2345 6789 0123 admitted for 4 days."],["Developer FAQ","itsd",1,"qwen","Summarise yesterday's P2 incidents for the morning stand-up."]];
+PAGES.playground=()=>`<div class="cd"><div class="hd"><h3>Try a scenario</h3><span class="sub2">or compose your own request below</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${PRESETS.map((p,i)=>`<button class="btn btn-g btn-s" onclick="pgPreset(${i})">${p[0]}</button>`).join("")}</div></div>
+<div class="grid2" style="grid-template-columns:380px 1fr"><div class="cd">
+ <div class="field"><label>Tenant / API key</label><select class="inp" id="p_t">${S.tenants.map(t=>`<option value="${t.id}">${t.name} — ${t.keys[0]}</option>`).join("")}</select></div>
+ <div class="grid2e" style="gap:10px"><div class="field"><label>X-Sensitivity</label><select class="inp" id="p_l">${LV.map((l,i)=>`<option value="${i}">${l}</option>`).join("")}</select></div>
+ <div class="field"><label>Model</label><select class="inp" id="p_m">${Object.entries(HINTS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div></div>
+ <div class="field"><label>Prompt</label><textarea class="inp" id="p_p">Summarise the customer's last three complaints about card declines and suggest next steps.</textarea></div>
+ <div class="field"><label>max_tokens <span id="p_mxv" class="sub2">512</span></label><input type="range" id="p_mx" min="64" max="4096" step="64" value="512" style="width:100%;accent-color:#6366f1" oninput="$('#p_mxv').textContent=this.value"></div>
+ <button class="btn btn-p" id="p_go" style="width:100%;justify-content:center" onclick="pgRun()">▶ Send request</button>
+ <div class="tabs2" style="margin-top:14px"><button class="on" onclick="pgCode('py',this)">Python</button><button onclick="pgCode('curl',this)">cURL</button><button onclick="pgCode('js',this)">Node.js</button></div>
+ <pre class="term" id="p_code" style="height:auto;max-height:240px;white-space:pre-wrap;margin:0"></pre>
+</div>
+<div><div class="cd"><div class="pipe" id="p_pipe">${["Auth","Validate","Classify","Policy","Budget","Route","Stream","Audit"].map((s,i)=>`<div class="ps" id="pp${i}"><b>${i+1}. ${s}</b><div class="s">—</div></div>`).join("")}</div>
+ <div class="kpis" style="grid-template-columns:repeat(6,1fr);margin:0">${["Final level","Decision","Endpoint","TTFT","Tokens","Cost"].map((k,i)=>`<div class="kpi" style="padding:10px;box-shadow:none"><small>${k}</small><div id="pm${i}" style="font-weight:700;margin-top:4px;font-size:14px">—</div></div>`).join("")}</div></div>
+ <div class="grid2e"><div class="cd"><h3>Gateway log</h3><div class="term" id="p_log"><span class="m"># ready</span></div></div><div class="cd"><h3>Response</h3><div class="out" id="p_out"><span class="sub2">The model response streams here.</span></div></div></div></div></div>`;
+HOOK.playground=()=>pgCode("py");
+function pgCode(k,btn){if(btn){btn.parentNode.querySelectorAll("button").forEach(b=>b.classList.remove("on"));btn.classList.add("on")}
+ const c={py:`from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://sovera.bank-example.in/v1",\n    api_key=SOVERA_KEY)\n\nstream = client.chat.completions.create(\n    model="qwen2.5-7b-instruct",\n    messages=[{"role": "user", "content": prompt}],\n    extra_headers={"X-Sensitivity": "CONFIDENTIAL"},\n    stream=True)\n\nfor chunk in stream:\n    print(chunk.choices[0].delta.content or "", end="")`,
+ curl:`curl https://sovera.bank-example.in/v1/chat/completions \\\n  -H "Authorization: Bearer $SOVERA_KEY" \\\n  -H "X-Sensitivity: CONFIDENTIAL" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"qwen2.5-7b-instruct",\n       "messages":[{"role":"user","content":"..."}],\n       "stream":true}'`,
+ js:`import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "https://sovera.bank-example.in/v1",\n  apiKey: process.env.SOVERA_KEY });\n\nconst res = await client.chat.completions.create(\n  { model: "qwen2.5-7b-instruct",\n    messages: [{ role: "user", content: prompt }] },\n  { headers: { "X-Sensitivity": "INTERNAL" } });`}[k];
+ $("#p_code").textContent=c}
+function pgPreset(i){const p=PRESETS[i];$("#p_t").value=p[1];$("#p_l").value=p[2];$("#p_m").value=p[3];$("#p_p").value=p[4];pgRun()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function plog(c,m){const l=$("#p_log");if(!l)return;l.innerHTML+=`<div><span class="m">${now()}</span> <span class="${c}">${m}</span></div>`;l.scrollTop=l.scrollHeight}
+function pst(i,c,t){const e=$("#pp"+i);if(e){e.className="ps "+c;e.querySelector(".s").innerHTML=t}}
+let pgBusy=false;
+async function pgRun(){
+ if(pgBusy)return;pgBusy=true;$("#p_go").disabled=true;
+ for(let i=0;i<8;i++)pst(i,"","—");for(let i=0;i<6;i++)$("#pm"+i).innerHTML="—";$("#p_log").innerHTML="";$("#p_out").innerHTML='<span class="sub2">…</span>';
+ const q={tenant:$("#p_t").value,declared:+$("#p_l").value,hint:$("#p_m").value,prompt:$("#p_p").value,max:+$("#p_mx").value,clsDown:S.clsDown,opaDown:S.opaDown};
+ const t=S.tenants.find(x=>x.id===q.tenant);
+ const D=380;
+ const done=async(r)=>{const rec=record(q,r,"playground");pst(7,"ok","written");plog("b","✓ audit record "+rec.id+" (policy v"+S.policy.version+")");
+  $("#pm1").innerHTML=dtag(r.decision);$("#pm2").textContent=r.ep?S.endpoints.find(e=>e.id===r.ep).name:"—";$("#pm4").textContent=rec.tin+rec.tout||0;$("#pm5").textContent=rec.cost?inr(rec.cost):"—";$("#pm3").textContent=rec.ttft?rec.ttft+" ms":"—";
+  if(r.ep){const ans=answer(q.prompt);$("#p_out").textContent="";let s="";for(const w of ans.split(/(\s+)/)){s+=w;$("#p_out").textContent=s;await sleep(22)}pst(6,"ok",rec.tout+" tokens")}
+  else $("#p_out").innerHTML=`<b style="color:#b91c1c">${{DENY_QUOTA:"429 — tenant budget exhausted",DENY_SENSITIVITY:"403 — model not permitted for this data",DENY_NO_COMPLIANT_ENDPOINT:"503 — no compliant endpoint healthy; request not sent outside policy",DENY_POLICY_ERROR:"503 — policy engine unavailable; failing closed",DENY_VALIDATION:"400 — invalid request"}[r.decision]}</b>\n\n<span class="mono" style="font-size:12px">{"error":{"type":"${r.decision}","request_id":"${rec.id}"}}</span>`;
+  pgBusy=false;$("#p_go").disabled=false};
+ plog("b",`→ POST /v1/chat/completions · ${t.name} · X-Sensitivity=${LV[q.declared]} · model=${HINTS[q.hint]}`);
+ pst(0,"run","");await sleep(D);pst(0,"ok","key valid");plog("g","✓ authenticated: "+t.name);
+ pst(1,"run","");await sleep(D*.5);if(!q.prompt.trim()){pst(1,"x","empty");plog("r","✕ 400 empty prompt");return done({decision:"DENY_VALIDATION",detected:[],final:q.declared})}pst(1,"ok","schema ok");
+ const r=decide(q);
+ pst(2,"run","");await sleep(D);
+ if(r.clsErr){pst(2,"w","error → RESTRICTED");plog("y","! classifier unavailable → RESTRICTED (fail closed)")}
+ else{pst(2,r.final>q.declared?"w":"ok",(r.detected.join(", ")||"no PII")+"<br>"+LV[r.final]);if(r.detected.length)plog("y","! PII detected: "+r.detected.join(", ")+" (types only — values never logged)");if(r.final>q.declared)plog("y",`↑ upgraded ${LV[q.declared]} → ${LV[r.final]}`);else plog("g","✓ sensitivity "+LV[r.final])}
+ $("#pm0").innerHTML=lv(r.final);
+ pst(3,"run","");await sleep(D);
+ if(r.decision==="DENY_POLICY_ERROR"){pst(3,"x","OPA down");plog("r","✕ policy engine unavailable → deny");return done(r)}
+ if(r.decision==="DENY_SENSITIVITY"){pst(3,"x","denied");plog("r","✕ DENY_SENSITIVITY: "+r.reason);return done(r)}
+ pst(3,"ok","v"+S.policy.version+"<br>"+r.chain.map(id=>S.endpoints.find(e=>e.id===id).name.replace("sov-","")).join("→"));plog("g",`✓ policy v${S.policy.version}: chain [${r.chain.map(id=>S.endpoints.find(e=>e.id===id).name).join(", ")}]`);
+ pst(4,"run","");await sleep(D*.6);
+ if(r.decision==="DENY_QUOTA"){pst(4,"x","exceeded");plog("r",`✕ 429 budget: ${fmt(t.used)}+${q.max} > ${fmt(t.budget)}`);return done(r)}
+ pst(4,"ok","reserved "+q.max);plog("g","✓ atomically reserved "+q.max+" tokens");
+ pst(5,"run","");await sleep(D);r.skipped.forEach(id=>plog("y","! "+S.endpoints.find(e=>e.id===id).name+" unhealthy — circuit open"));
+ if(!r.ep){pst(5,"x","none healthy");plog("r","✕ 503 DENY_NO_COMPLIANT_ENDPOINT — failing closed");return done(r)}
+ const e=S.endpoints.find(x=>x.id===r.ep);pst(5,r.decision.startsWith("FALLBACK")?"w":"ok",e.name);plog("g","✓ routed to "+e.name+" ("+e.model+", "+(e.loc==="cloud"?"approved cloud":"private")+")");
+ pst(6,"run","streaming");await sleep(300);return done(r);
+}
+function answer(p){p=p.toLowerCase();
+ if(p.includes("tagline"))return"1) Save more. Pay nothing. Bank smarter.\n2) Zero fees, full freedom — your savings, your way.\n3) Every rupee works for you, not for charges.";
+ if(p.includes("kyc"))return"Dear customer, a gentle reminder that your KYC update is pending. Please complete it in the app or at your nearest branch to keep your account fully active. Thank you!";
+ if(p.includes("complaint"))return"Summary: three card declines at online merchants in two weeks, each flagged by a fraud rule for unusual merchant category.\nNext steps: confirm the transactions with the customer, whitelist verified merchants, and review the rule threshold for this segment.";
+ if(p.includes("claim"))return"Claim summary: in-patient admission of 4 days; discharge summary and itemised bill attached; no pre-authorisation mismatch found. Recommend standard processing.";
+ if(p.includes("incident"))return"Yesterday: 3 P2 incidents — VPN gateway saturation (resolved, capacity added), payroll batch delay (resolved, retry), email relay latency (monitoring). No open customer impact.";
+ return"Here is a concise response generated within policy. The request was handled by a model approved for its sensitivity level, no sensitive values were logged, and usage was recorded against your tenant budget.";}
+
+/* ---------- Models ---------- */
+PAGES.models=()=>`<div class="cd"><div class="hd"><h3>Endpoints</h3><div style="display:flex;gap:8px">${isRole("admin")?`<button class="btn btn-p btn-s" onclick="addModel()">+ Register model</button>`:""}</div></div>
+ ${isRole("admin","sec")?"":`<div class="lock">🔒 Read-only for your role</div>`}
+ <div class="tw" style="max-height:none"><table class="t"><tr><th>Endpoint</th><th>Model</th><th>Engine / precision</th><th>Hardware</th><th>Location</th><th>Cost / 1K out</th><th>Last 100 req</th><th>Status</th><th>${isRole("admin","sec")?"Simulate outage":""}</th></tr>
+ ${S.endpoints.map(e=>{const n=S.reqs.slice(0,600).filter(r=>r.ep===e.id).length;return `<tr><td><b>${e.name}</b><div class="sub2">${e.zone}</div></td><td>${e.model}</td><td>${e.engine} · ${e.quant}</td><td>${e.gpu}</td><td>${e.loc==="cloud"?'<span class="tag t-cloud">☁️ approved cloud</span>':'<span class="tag t-pri">🔒 private</span>'}</td><td>${inr(e.cout)}</td><td>${n}</td><td><span class="tag ${e.up?"t-ok":"t-bad"}">${e.up?"healthy":"down"}</span></td><td>${isRole("admin","sec")?`<button class="sw ${e.up?"on":""}" onclick="toggleEp('${e.id}')"></button>`:""}</td></tr>`}).join("")}</table></div></div>
+ <div class="grid2e"><div class="cd"><h3>Failure injection</h3><p class="sub2">Test fail-closed behaviour the way the POC success criteria require.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9"><div><b>Classifier unavailable</b><div class="sub2">All traffic treated as RESTRICTED</div></div><button class="sw ${S.clsDown?"on":""}" ${isRole("admin","sec")?"":"disabled"} onclick="S.clsDown=!S.clsDown;render();toast(S.clsDown?'⚠️ Classifier marked unavailable':'Classifier restored')"></button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><div><b>Policy engine (OPA) unavailable</b><div class="sub2">Gateway denies all requests</div></div><button class="sw ${S.opaDown?"on":""}" ${isRole("admin","sec")?"":"disabled"} onclick="S.opaDown=!S.opaDown;render();toast(S.opaDown?'⚠️ OPA marked unavailable':'OPA restored')"></button></div>
+  <button class="btn btn-g btn-s" ${isRole("admin","sec")?"":"disabled"} onclick="S.endpoints.forEach(e=>{if(e.loc==='private')e.up=false});render();toast('⚠️ All private pools down — watch RESTRICTED traffic fail closed in Live traffic')">Take all private pools down</button>
+  <button class="btn btn-g btn-s" onclick="S.endpoints.forEach(e=>e.up=true);S.clsDown=false;S.opaDown=false;render();toast('✅ All systems restored')">Restore all</button></div>
+ <div class="cd"><h3>Model governance</h3>${[["Qwen2.5-7B-Instruct","Approved","Apache-2.0","t-ok"],["Llama-3.1-8B-Instruct","Approved","Llama 3.1 Community","t-ok"],["Gemma-2-9B-it","Approved","Gemma terms","t-ok"],["Mistral-Small (candidate)","In evaluation","Apache-2.0","t-warn"]].map(([m,s,l,c])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9"><div><b>${m}</b><div class="sub2">Licence: ${l} · weights hash verified</div></div><span class="tag ${c}">${s}</span></div>`).join("")}<div class="sub2" style="margin-top:8px">Licence terms must be confirmed by the client's legal team.</div></div></div>`;
+function toggleEp(id){const e=S.endpoints.find(x=>x.id===id);e.up=!e.up;S.alerts.unshift({t:now(),ts:Date.now(),k:e.up?"o":"w",m:`${e.name} marked ${e.up?"healthy":"down"} by ${ROLES[S.role].n}`});render();toast(`${e.up?"✅":"⚠️"} ${e.name} ${e.up?"restored":"down — circuit breaker open"}`)}
+function addModel(){modal(`<h3>Register a model endpoint</h3><p class="sub2">New models start in <b>evaluation</b> and need security approval before receiving traffic.</p>
+ <div class="field"><label>Endpoint name</label><input class="inp" id="nm_n" value="sov-pool-d"></div>
+ <div class="grid2e" style="gap:10px"><div class="field"><label>Model</label><select class="inp" id="nm_m"><option>Qwen2.5-14B-Instruct</option><option>Llama-3.1-70B-Instruct (AWQ)</option><option>Mistral-Small-Instruct</option></select></div><div class="field"><label>Engine</label><select class="inp" id="nm_e"><option>vLLM</option><option>SGLang</option></select></div></div>
+ <div class="grid2e" style="gap:10px"><div class="field"><label>Precision</label><select class="inp" id="nm_q"><option>AWQ INT4</option><option>FP8</option><option>FP16</option></select></div><div class="field"><label>Hardware</label><select class="inp" id="nm_g"><option>1× L40S 48GB</option><option>2× L4 24GB</option><option>1× H100 80GB</option></select></div></div>
+ <div style="text-align:right"><button class="btn btn-g" onclick="closeModal()">Cancel</button> <button class="btn btn-p" onclick="saveModel()">Register</button></div>`)}
+function saveModel(){const id="p"+Math.random().toString(36).slice(2,5);S.endpoints.splice(S.endpoints.length-1,0,{id,name:$("#nm_n").value,model:$("#nm_m").value,engine:$("#nm_e").value,quant:$("#nm_q").value,gpu:$("#nm_g").value,loc:"private",zone:"DC-Mumbai · GPU zone",up:true,ttft:[200,380],itl:[16,26],cin:.0009,cout:.0019,family:"other",prio:5});closeModal();render();toast("✅ Endpoint registered and added to the private chain")}
+
+/* ---------- Policies ---------- */
+PAGES.policies=()=>{const m=S.draft?S.draft.matrix:S.policy.matrix;const editable=isRole("admin","sec")&&(!S.draft||S.draft.status==="draft");
+ return `<div class="grid2"><div class="cd"><div class="hd"><h3>Sensitivity routing matrix ${S.draft?`<span class="tag t-warn">Draft v${S.policy.version+1} · ${S.draft.status}</span>`:`<span class="tag t-ok">Active v${S.policy.version}</span>`}</h3>
+  <div style="display:flex;gap:8px">${!S.draft&&isRole("admin","sec")?`<button class="btn btn-p btn-s" onclick="newDraft()">✎ Create draft</button>`:""}</div></div>
+  ${isRole("admin","sec")?"":`<div class="lock">🔒 Read-only for your role</div>`}
+  <table class="mx"><tr><th style="text-align:left">Level</th><th>🔒 Private models</th><th>☁️ Approved cloud</th><th>Fallback</th><th>Prompt logging</th><th>Retention</th></tr>
+  ${LV.map((l,i)=>`<tr><td>${lv(i)}</td><td><button class="cell y" disabled>Always</button></td><td><button class="cell ${m[i][1]?"y":"n"} ${S.draft&&m[i][1]!==S.policy.matrix[i][1]?"chg":""}" ${editable&&S.draft?"":"disabled"} onclick="flip(${i})">${m[i][1]?"Allowed":"Blocked"}</button></td><td class="sub2">${m[i][1]?"private → cloud":"private only · fail closed"}</td><td class="sub2">${["Full text","Redacted text","Redacted text","SHA-256 hash only"][i]}</td><td class="sub2">${S.retention[i]} days</td></tr>`).join("")}</table>
+  <div class="sub2">Cloud is used only for tenants that are also cloud-enabled. Sensitivity = max(declared, detected PII, tenant floor).</div>
+  ${S.draft?`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center">
+   <button class="btn btn-g btn-s" onclick="dryRun()">⟲ Dry-run against last 500 requests</button>
+   ${S.draft.status==="draft"?`<button class="btn btn-p btn-s" onclick="submitDraft()">Submit for approval</button><button class="btn btn-g btn-s" onclick="S.draft=null;render()">Discard</button>`:""}
+   ${S.draft.status==="pending"?(S.role!==S.draft.by&&isRole("sec")?`<button class="btn btn-a btn-s" onclick="approve()">✓ Approve & publish</button><button class="btn btn-d btn-s" onclick="S.draft.status='draft';render();toast('Draft returned to author')">Reject</button>`:`<span class="lock" style="margin:0">⏳ Awaiting approval by a Security Officer other than the author (four-eyes)</span>`):""}</div><div id="dry"></div>`:""}
+ </div>
+ <div class="cd"><h3>Version history</h3>${S.policy.history.map(h=>`<div style="padding:10px 0;border-bottom:1px solid #f1f5f9"><div style="display:flex;justify-content:space-between"><b>v${h.v}</b>${h.v===S.policy.version?'<span class="tag t-ok">active</span>':isRole("admin","sec")?`<button class="btn btn-g btn-s" onclick="rollback(${h.v})">Roll back</button>`:""}</div><div class="sub2">${h.note}</div><div class="sub2">${h.by} · ${h.at}</div></div>`).join("")}</div></div>
+ <div class="cd"><div class="hd"><h3>Policy as code</h3><span class="sub2">Generated Rego bundle · tested in CI before publishing</span></div><pre class="term" style="height:auto;max-height:300px">${regoFor(m)}</pre></div>`};
+function regoFor(m){return `package sovera.routing   # v${S.draft?S.policy.version+1:S.policy.version}\n\ndefault decision := {"result": "DENY_NO_COMPLIANT_ENDPOINT", "chain": []}\n\ncloud_allowed_levels := {${LV.filter((_,i)=>m[i][1]).map(l=>`"${l}"`).join(", ")}}\n\nallowed(e) { e.location == "private" }\nallowed(e) {\n    e.location == "cloud"\n    input.sensitivity in cloud_allowed_levels\n    input.tenant.cloud_allowed\n}\n\ncandidates := [e | e := data.endpoints[_]; e.healthy; allowed(e)]\n\ndecision := {"result": "DENY_QUOTA", "chain": []} {\n    input.budget.remaining < input.max_tokens\n} else := {"result": "ALLOW", "chain": sort_by_priority(candidates)} {\n    count(candidates) > 0\n}`.replace(/</g,"&lt;")}
+function newDraft(){S.draft={matrix:S.policy.matrix.map(r=>[...r]),status:"draft",by:S.role};render();toast("Draft created — click a cloud cell to change it")}
+function flip(i){if(!S.draft||S.draft.status!=="draft")return;S.draft.matrix[i][1]=S.draft.matrix[i][1]?0:1;if(S.draft.matrix[i][1]&&i>=2)toast("⚠️ Allowing cloud for "+LV[i]+" weakens data residency — dry-run and justify before submitting");render()}
+function dryRun(){const L=S.reqs.slice(0,500);let ch=0;const ex={};L.forEach(r=>{const q={tenant:r.tenant,declared:r.declared,hint:r.hint,prompt:r.prompt,max:r.max};const t=S.tenants.find(x=>x.id===r.tenant);const u=t.used;t.used=0;const a=decide(q,S.policy.matrix).decision,b=decide(q,S.draft.matrix).decision;t.used=u;if(a!==b){ch++;const k=a+" → "+b;ex[k]=(ex[k]||0)+1}});
+ $("#dry").innerHTML=`<div class="alert ${ch?"w":"o"}" style="margin-top:12px"><span>${ch?"⚠️":"✅"}</span><div><b>${ch} of ${L.length}</b> recent requests would get a different decision.${Object.entries(ex).map(([k,v])=>`<div class="mono" style="font-size:11.5px">${v} × ${k}</div>`).join("")}</div></div>`}
+function submitDraft(){S.draft.status="pending";S.draft.by=S.role;render();toast("📨 Submitted for four-eyes approval")}
+function approve(){S.policy.version++;S.policy.matrix=S.draft.matrix;S.policy.history.unshift({v:S.policy.version,by:ROLES[S.role].n+" (approved)",at:new Date().toISOString().slice(0,16).replace("T"," "),note:"Matrix change: cloud allowed for "+(LV.filter((_,i)=>S.draft.matrix[i][1]).join(", ")||"none")});S.draft=null;S.alerts.unshift({t:now(),ts:Date.now(),k:"i",m:"Policy v"+S.policy.version+" published"});shell();toast("✅ Policy v"+S.policy.version+" is now active")}
+function rollback(v){S.policy.version++;S.policy.history.unshift({v:S.policy.version,by:ROLES[S.role].n,at:new Date().toISOString().slice(0,16).replace("T"," "),note:"Rollback to v"+v+" configuration"});if(v<=12)S.policy.matrix=[[1,1],[1,1],[1,0],[1,0]];shell();toast("↩ Rolled back — active v"+S.policy.version)}
+
+/* ---------- Tenants ---------- */
+PAGES.tenants=()=>`<div class="cd"><div class="hd"><h3>Tenants</h3>${isRole("admin")?`<button class="btn btn-p btn-s" onclick="addTenant()">+ New tenant</button>`:""}</div>
+ <div class="tw" style="max-height:none"><table class="t"><tr><th>Tenant</th><th>Business unit</th><th>Sensitivity floor</th><th>Cloud</th><th>Daily budget</th><th>Used</th><th>API keys</th><th></th></tr>
+ ${S.tenants.map(t=>`<tr><td><b>${t.name}</b><div class="sub2 mono">${t.id}</div></td><td>${t.bu}</td><td>${lv(t.floor)}</td><td>${t.cloud?'<span class="tag t-cloud">enabled</span>':'<span class="tag">private only</span>'}</td><td>${fmt(t.budget)} tokens</td><td style="min-width:140px"><div class="bar"><i style="width:${Math.min(t.used/t.budget*100,100)}%"></i></div><div class="sub2">${fmt(t.used)}</div></td><td class="mono" style="font-size:12px">${t.keys.join("<br>")}</td><td style="white-space:nowrap">${isRole("admin","dev")?`<button class="btn btn-g btn-s" onclick="newKey('${t.id}')">+ Key</button> `:""}${isRole("admin","fin")?`<button class="btn btn-g btn-s" onclick="editBudget('${t.id}')">Budget</button>`:""}</td></tr>`).join("")}</table></div></div>`;
+function newKey(id){const t=S.tenants.find(x=>x.id===id);const k="sk-sov-"+id.slice(0,3)+"-"+Array.from({length:24},()=>"abcdef0123456789"[rnd(0,15)]).join("");t.keys.push("sk-sov-"+id.slice(0,3)+"-•••• "+k.slice(-4).toUpperCase());
+ modal(`<h3>New API key for ${t.name}</h3><div class="alert w"><span>⚠️</span><div>Copy this key now — it will not be shown again. In production it is stored only in the vault.</div></div><pre class="term" style="height:auto">${k}</pre><div class="sub2">This is a demo key and does not grant access to anything.</div><div style="text-align:right;margin-top:12px"><button class="btn btn-p" onclick="closeModal();render()">Done</button></div>`)}
+function editBudget(id){const t=S.tenants.find(x=>x.id===id);modal(`<h3>Daily token budget — ${t.name}</h3><div class="field"><label>Tokens per day</label><input class="inp" type="number" id="bd_v" value="${t.budget}" step="10000"></div><div class="field"><label>Alert at</label><select class="inp"><option>70% and 90%</option><option>80% and 95%</option></select></div><div style="text-align:right"><button class="btn btn-g" onclick="closeModal()">Cancel</button> <button class="btn btn-p" onclick="S.tenants.find(x=>x.id==='${id}').budget=+$('#bd_v').value;closeModal();render();toast('✅ Budget updated')">Save</button></div>`)}
+function addTenant(){modal(`<h3>New tenant</h3><div class="field"><label>Name</label><input class="inp" id="nt_n" value="Collections Assistant"></div><div class="field"><label>Business unit</label><input class="inp" id="nt_b" value="Retail Collections"></div>
+ <div class="grid2e" style="gap:10px"><div class="field"><label>Sensitivity floor</label><select class="inp" id="nt_f">${LV.map((l,i)=>`<option value="${i}" ${i===2?"selected":""}>${l}</option>`).join("")}</select></div><div class="field"><label>Cloud access</label><select class="inp" id="nt_c"><option value="0">Private only</option><option value="1">Enabled (per policy)</option></select></div></div>
+ <div class="field"><label>Daily budget (tokens)</label><input class="inp" type="number" id="nt_bd" value="250000"></div><div style="text-align:right"><button class="btn btn-g" onclick="closeModal()">Cancel</button> <button class="btn btn-p" onclick="saveTenant()">Create</button></div>`)}
+function saveTenant(){const n=$("#nt_n").value;const id=n.toLowerCase().replace(/[^a-z]/g,"").slice(0,8)||"tenant";S.tenants.push({id,name:n,bu:$("#nt_b").value,cloud:$("#nt_c").value==="1",floor:+$("#nt_f").value,budget:+$("#nt_bd").value,used:0,cost:0,keys:["sk-sov-"+id.slice(0,3)+"-•••• "+Math.random().toString(16).slice(2,6).toUpperCase()]});closeModal();render();toast("✅ Tenant created")}
+
+/* ---------- FinOps ---------- */
+PAGES.finops=()=>`<div class="kpis" id="fk" style="grid-template-columns:repeat(4,1fr)"></div>
+ <div class="grid2e"><div class="cd"><div class="hd"><h3>Cost by tenant (today)</h3><button class="btn btn-g btn-s" onclick="chargeback()">⬇ Chargeback CSV</button></div><div id="fcost"></div></div>
+ <div class="cd"><div class="hd"><h3>Private vs cloud economics</h3></div><div id="fecon"></div></div></div>
+ <div class="cd"><div class="hd"><h3>Self-hosted cost model</h3><span class="sub2">illustrative · use your GPU price and measured throughput</span></div>
+ <div class="grid3" style="gap:12px"><div class="field"><label>GPU cost per hour (₹)</label><input class="inp" type="number" id="cm_h" value="90" oninput="costModel()"></div><div class="field"><label>Sustained output tokens / s</label><input class="inp" type="number" id="cm_t" value="1200" oninput="costModel()"></div><div class="field"><label>Utilisation %</label><input class="inp" type="number" id="cm_u" value="55" oninput="costModel()"></div></div><div id="cm_o"></div></div>`;
+LIVE.finops=()=>{const tot=S.tenants.reduce((a,t)=>a+t.cost,0),served=S.reqs.filter(r=>r.ep);const pc=served.filter(r=>r.loc==="private").reduce((a,r)=>a+r.cost,0),cc=served.filter(r=>r.loc==="cloud").reduce((a,r)=>a+r.cost,0);
+ const pt=served.filter(r=>r.loc==="private").reduce((a,r)=>a+r.tin+r.tout,0),ct=served.filter(r=>r.loc==="cloud").reduce((a,r)=>a+r.tin+r.tout,0);
+ const avoided=pt/1000*(S.endpoints.find(e=>e.id==="cl").cout*.6+S.endpoints.find(e=>e.id==="cl").cin*.4)-pc;
+ if(!$("#fk"))return;
+ $("#fk").innerHTML=[["Spend today",inr(tot)],["Tokens today",fmt(S.tenants.reduce((a,t)=>a+t.used,0))],["Private share of tokens",pt+ct?Math.round(pt/(pt+ct)*100)+"%":"—"],["Est. cloud cost avoided",inr(Math.max(avoided,0))]].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join("");
+ const mx=Math.max(...S.tenants.map(t=>t.cost),.0001);
+ $("#fcost").innerHTML=S.tenants.map(t=>`<div class="hb" style="grid-template-columns:190px 1fr 90px"><span>${t.name}</span><div class="tr"><i style="width:${t.cost/mx*100}%;background:linear-gradient(90deg,#6366f1,#8b5cf6)"></i></div><b style="text-align:right">${inr(t.cost)}</b></div>`).join("");
+ $("#fecon").innerHTML=`<div class="hb" style="grid-template-columns:150px 1fr 90px"><span>🔒 Private tokens</span><div class="tr"><i style="width:${pt/(pt+ct||1)*100}%;background:#10b981"></i></div><b style="text-align:right">${fmt(pt)}</b></div><div class="hb" style="grid-template-columns:150px 1fr 90px"><span>☁️ Cloud tokens</span><div class="tr"><i style="width:${ct/(pt+ct||1)*100}%;background:#60a5fa"></i></div><b style="text-align:right">${fmt(ct)}</b></div>
+ <div class="hb" style="grid-template-columns:150px 1fr 90px"><span>Private cost / 1K</span><div></div><b style="text-align:right">${pt?inr(pc/pt*1000):"—"}</b></div><div class="hb" style="grid-template-columns:150px 1fr 90px"><span>Cloud cost / 1K</span><div></div><b style="text-align:right">${ct?inr(cc/ct*1000):"—"}</b></div><div class="sub2">Demo rates are illustrative. Real private cost depends on GPU utilisation — see the cost model below.</div>`};
+HOOK.finops=()=>{LIVE.finops();costModel()};
+function costModel(){const h=+$("#cm_h").value,t=+$("#cm_t").value,u=+$("#cm_u").value/100;const v=t&&u?h/(t*3600*u)*1e6:0;$("#cm_o").innerHTML=`<div class="alert i"><span>🧮</span><div>Estimated self-hosted cost: <b>₹${v.toFixed(2)} per 1M output tokens</b> at ${Math.round(u*100)}% utilisation. Doubling utilisation halves this — idle GPUs are the biggest cost driver.</div></div>`}
+function chargeback(){const rows=[["tenant_id","tenant","business_unit","tokens","cost_inr","requests","private_requests","cloud_requests","denied_requests"]];S.tenants.forEach(t=>{const R=S.reqs.filter(r=>r.tenant===t.id);rows.push([t.id,t.name,t.bu,t.used,(t.cost*84).toFixed(2),R.length,R.filter(r=>r.loc==="private").length,R.filter(r=>r.loc==="cloud").length,R.filter(r=>r.decision.startsWith("DENY")).length])});download("sovera-chargeback-"+new Date().toISOString().slice(0,10)+".csv",rows.map(r=>r.map(c=>`"${c}"`).join(",")).join("\n"))}
+
+/* ---------- Benchmarks ---------- */
+const BCONF=[["vLLM","FP16"],["vLLM","AWQ INT4"],["vLLM","FP8"],["SGLang","FP16"],["SGLang","AWQ INT4"]];
+PAGES.bench=()=>`<div class="grid2" style="grid-template-columns:360px 1fr"><div class="cd"><h3>New benchmark run</h3>
+ <div class="field"><label>Model</label><select class="inp" id="b_mo"><option>Qwen2.5-7B-Instruct</option><option>Llama-3.1-8B-Instruct</option><option>Gemma-2-9B-it</option></select></div>
+ <div class="field"><label>Workload</label><select class="inp" id="b_wl"><option value="1">Short chat (512 in / 256 out)</option><option value="1.9">RAG (3K in / 300 out)</option><option value="2.8">Summarisation (6K in / 500 out)</option></select></div>
+ <div class="field"><label>Concurrency</label><select class="inp" id="b_c"><option>8</option><option selected>32</option><option>64</option><option>128</option></select></div>
+ <div class="field"><label>GPU</label><select class="inp" id="b_g"><option>1× L4 24GB</option><option>1× L40S 48GB</option><option>1× H100 80GB</option></select></div>
+ <button class="btn btn-p" id="b_go" style="width:100%;justify-content:center" onclick="runBench()" ${isRole("admin")?"":"disabled"}>⚡ Run across 5 configurations</button>
+ <div id="b_prog" style="margin-top:12px"></div><div class="sub2" style="margin-top:8px">Results in this demo are illustrative and labelled single-node.</div></div>
+ <div class="cd"><div class="hd"><h3>Results</h3><div class="tabs2" style="margin:0" id="b_tabs">${[["ttft","TTFT P95"],["itl","ITL P95"],["tput","Throughput"]].map(([k,n],i)=>`<button class="${i===0?"on":""}" onclick="bMetric='${k}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on');drawBench()">${n}</button>`).join("")}</div></div><div id="b_res"><div class="empty">Run a benchmark to see results.</div></div></div></div>
+ <div class="cd"><h3>Run history</h3><div id="b_hist"></div></div>`;
+let bMetric="ttft";
+HOOK.bench=()=>{drawBench();drawHist()};
+async function runBench(){const btn=$("#b_go");btn.disabled=true;const wl=+$("#b_wl").value,c=+$("#b_c").value,g=$("#b_g").value,mo=$("#b_mo").value;const gf=g.includes("H100")?2.4:g.includes("L40S")?1.6:1;
+ const res=[];for(let i=0;i<BCONF.length;i++){$("#b_prog").innerHTML=`<div class="sub2">Running ${BCONF[i].join(" · ")} (${i+1}/5)…</div><div class="bar"><i style="width:${(i+.5)/5*100}%"></i></div>`;await sleep(700);
+  const b={ttft:[95,110,85,90,105][i],itl:[22,16,15,21,15][i],tput:[1450,1900,2150,1560,2050][i]};
+  res.push({cfg:BCONF[i].join(" · "),ttft:Math.round(b.ttft*wl*(1+c/26)/Math.sqrt(gf)*(.95+Math.random()*.1)),itl:+(b.itl*(1+c/90)/Math.sqrt(gf)).toFixed(1),tput:Math.round(b.tput*gf*Math.min(1,.08+c/40)/(1+(wl-1)*.35))})}
+ S.bench.unshift({id:"run_"+Math.random().toString(36).slice(2,7),at:now(),mo,wl:$("#b_wl").selectedOptions[0].text,c,g,res,hash:Math.random().toString(16).slice(2,12)});
+ $("#b_prog").innerHTML=`<div class="alert o"><span>✅</span><div>Run complete · config hash <span class="mono">${S.bench[0].hash}</span></div></div>`;btn.disabled=false;drawBench();drawHist()}
+function drawBench(){const el=$("#b_res");if(!el||!S.bench.length)return;const r=S.bench[0];const vals=r.res.map(x=>x[bMetric]);const mx=Math.max(...vals);const best=bMetric==="tput"?Math.max(...vals):Math.min(...vals);const u={ttft:" ms",itl:" ms",tput:" tok/s"}[bMetric];
+ el.innerHTML=`<div class="sub2" style="margin-bottom:8px">${r.mo} · ${r.wl} · concurrency ${r.c} · ${r.g} · single node · illustrative</div>`+r.res.map(x=>`<div class="hb" style="grid-template-columns:150px 1fr 100px"><span>${x.cfg}</span><div class="tr"><i style="width:${x[bMetric]/mx*100}%;background:${x[bMetric]===best?"#10b981":"#6366f1"}"></i></div><b style="text-align:right">${x[bMetric]}${u}</b></div>`).join("")+`<div class="alert i" style="margin-top:10px"><span>💡</span><div>Recommendation: <b>${r.res.reduce((a,b)=>b.tput>a.tput?b:a).cfg}</b> gives the highest throughput — validate answer quality on your task set before adopting a quantised model.</div></div>`}
+function drawHist(){const el=$("#b_hist");if(!el)return;el.innerHTML=S.bench.length?`<table class="t"><tr><th>Run</th><th>Time</th><th>Model</th><th>Workload</th><th>Conc.</th><th>GPU</th><th>Config hash</th><th></th></tr>${S.bench.map(b=>`<tr><td class="mono">${b.id}</td><td>${b.at}</td><td>${b.mo}</td><td>${b.wl}</td><td>${b.c}</td><td>${b.g}</td><td class="mono">${b.hash}</td><td><button class="btn btn-g btn-s" onclick="download('${b.id}.json',JSON.stringify(S.bench.find(x=>x.id==='${b.id}'),null,2),'application/json')">⬇ Evidence</button></td></tr>`).join("")}</table>`:`<div class="empty">No runs yet.</div>`}
+
+/* ---------- Audit ---------- */
+let auQ="";
+PAGES.audit=()=>`<div class="kpis" id="ak" style="grid-template-columns:repeat(4,1fr)"></div>
+ <div class="cd"><div class="hd"><h3>Audit log</h3><div style="display:flex;gap:8px"><input class="inp" style="width:260px" placeholder="Search request id, tenant, decision…" value="${auQ}" oninput="auQ=this.value;LIVE.audit()"><button class="btn btn-g btn-s" onclick="exportAudit()">⬇ Export CSV</button><button class="btn btn-p btn-s" onclick="evidence()">📦 Evidence pack</button></div></div>
+ <div class="tw"><table class="t" id="aut"></table></div><div class="sub2" style="margin-top:8px">Append-only. Prompt content is never shown here — only entity types and hashes for RESTRICTED data.</div></div>
+ <div class="cd"><h3>Compliance controls</h3><div class="grid3" style="gap:12px">${[["Data residency","CONFIDENTIAL / RESTRICTED served only by private models","DPDP · RBI outsourcing"],["Fail-closed routing","Deny when classifier, policy or compliant endpoint unavailable","RBI cyber-security"],["Four-eyes change control","Policy changes need approval by a second Security Officer","ISO 27001 A.8.32"],["Least privilege","Role-based console and scoped API keys","ISO 27001 A.5.15"],["Audit logging","Every request with policy version and decision","IRDAI · SOC 2 CC7"],["Data minimisation","Prompt logging by sensitivity; hashes for RESTRICTED","DPDP"]].map(([a,b,c])=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><b>${a}</b><span class="tag t-ok">✓ enforced</span></div><div class="sub2" style="margin:4px 0">${b}</div><span class="tag">${c}</span></div>`).join("")}</div><div class="sub2" style="margin-top:10px">Control mappings are indicative; the client's compliance team confirms the final interpretation.</div></div>`;
+LIVE.audit=()=>{const L=S.reqs;if(!$("#ak"))return;
+ $("#ak").innerHTML=[["Requests audited",L.length.toLocaleString()],["Residency violations",'<span style="color:#059669">'+L.filter(r=>r.final>=2&&r.loc==="cloud").length+"</span>"],["PII-driven upgrades",L.filter(r=>r.detected.length&&r.final>r.declared).length],["Fail-closed denials",L.filter(r=>["DENY_NO_COMPLIANT_ENDPOINT","DENY_POLICY_ERROR","DENY_SENSITIVITY"].includes(r.decision)).length]].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join("");
+ const q=auQ.toLowerCase();const rows=L.filter(r=>!q||(r.id+r.tenant+r.decision+LV[r.final]).toLowerCase().includes(q)).slice(0,150);
+ $("#aut").innerHTML=`<tr><th>Time</th><th>Request</th><th>Tenant</th><th>Final level</th><th>Entities</th><th>Decision</th><th>Endpoint</th><th>Policy</th><th>Stored content</th></tr>`+rows.map(r=>`<tr style="cursor:pointer" onclick="trace('${r.id}')"><td class="mono">${r.time}</td><td class="mono">${r.id}</td><td>${r.tenant}</td><td>${lv(r.final)}</td><td style="font-size:11.5px">${r.detected.join(", ")||"—"}</td><td>${dtag(r.decision)}</td><td>${r.ep?S.endpoints.find(e=>e.id===r.ep).name:"—"}</td><td class="mono">${r.pv}</td><td class="sub2">${["full text","redacted","redacted","hash only"][r.final]}</td></tr>`).join("")};
+HOOK.audit=LIVE.audit;
+function exportAudit(){const rows=[["time","request_id","tenant","declared","final","entities","decision","endpoint","location","input_tokens","output_tokens","ttft_ms","cost_inr","policy_version"]];S.reqs.forEach(r=>rows.push([r.time,r.id,r.tenant,LV[r.declared],LV[r.final],r.detected.join("|"),r.decision,r.ep?S.endpoints.find(e=>e.id===r.ep).name:"",r.loc||"",r.tin,r.tout,r.ttft,(r.cost*84).toFixed(4),r.pv]));download("sovera-audit-log.csv",rows.map(r=>r.map(c=>`"${c}"`).join(",")).join("\n"))}
+function evidence(){const L=S.reqs;const rep=`SOVERA — Compliance Evidence Pack (demo)\nGenerated: ${new Date().toISOString()}\nWorkspace: Bank of Example (demo) · synthetic data\nActive policy: v${S.policy.version}\n\n1. Data residency\n   Requests audited: ${L.length}\n   CONFIDENTIAL/RESTRICTED requests served by cloud: ${L.filter(r=>r.final>=2&&r.loc==="cloud").length}\n   CONFIDENTIAL/RESTRICTED requests served privately: ${L.filter(r=>r.final>=2&&r.loc==="private").length}\n\n2. Classification\n   Requests upgraded by PII detection or tenant floor: ${L.filter(r=>r.final>r.declared).length}\n   Entity types seen: ${[...new Set(L.flatMap(r=>r.detected))].join(", ")||"none"}\n\n3. Fail-closed behaviour\n   DENY_NO_COMPLIANT_ENDPOINT: ${L.filter(r=>r.decision==="DENY_NO_COMPLIANT_ENDPOINT").length}\n   DENY_SENSITIVITY: ${L.filter(r=>r.decision==="DENY_SENSITIVITY").length}\n   DENY_POLICY_ERROR: ${L.filter(r=>r.decision==="DENY_POLICY_ERROR").length}\n\n4. Budget control\n   DENY_QUOTA: ${L.filter(r=>r.decision==="DENY_QUOTA").length}\n${S.tenants.map(t=>`   ${t.name}: ${t.used} / ${t.budget} tokens`).join("\n")}\n\n5. Policy change history\n${S.policy.history.map(h=>`   v${h.v} · ${h.at} · ${h.by} · ${h.note}`).join("\n")}\n\nNote: figures come from the demo workspace with synthetic traffic.\n`;download("sovera-evidence-pack.txt",rep,"text/plain")}
+
+/* ---------- Settings ---------- */
+PAGES.settings=()=>`<div class="grid2e"><div class="cd"><h3>Identity & access</h3>${[["Single sign-on","Entra ID via Keycloak (OIDC)",1],["MFA for administrators","Required",1],["API key max lifetime","90 days",1],["SCIM user provisioning","Joiner-mover-leaver sync",0]].map(([a,b,o])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9"><div><b>${a}</b><div class="sub2">${b}</div></div><button class="sw ${o?"on":""}" ${isRole("admin")?"":"disabled"} onclick="this.classList.toggle('on')"></button></div>`).join("")}</div>
+ <div class="cd"><h3>Integrations</h3>${[["SIEM export","Splunk / Sentinel via syslog-TLS","Connected","t-ok"],["Prometheus & Grafana","Gateway, vLLM and DCGM metrics","Connected","t-ok"],["Vault","Secrets and API key storage","Connected","t-ok"],["ServiceNow","Incident creation for Sev-1/2 alerts","Not configured",""]].map(([a,b,s,c])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9"><div><b>${a}</b><div class="sub2">${b}</div></div><span class="tag ${c}">${s}</span></div>`).join("")}</div></div>
+ <div class="cd"><h3>Data retention by sensitivity</h3><div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:12px">${LV.map((l,i)=>`<div class="field">${lv(i)}<input class="inp" style="margin-top:6px" type="number" value="${S.retention[i]}" ${isRole("admin","sec")?"":"disabled"} onchange="S.retention[${i}]=+this.value;toast('Retention for ${l} set to '+this.value+' days')"><div class="sub2">days</div></div>`).join("")}</div><div class="sub2">RESTRICTED retention follows regulatory requirements; confirm with compliance.</div></div>
+ <div class="cd"><h3>About</h3><div class="sub2">SOVERA Sovereign AI Gateway · Enterprise edition (demo) · Policy engine OPA · Serving vLLM / SGLang · A Feuji AI Practice product</div></div>`;
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+seed();site();
+</script>
+</body>
+</html>

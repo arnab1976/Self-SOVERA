@@ -1,0 +1,35 @@
+image:
+  api: registry.bank.internal/sovera/api:1.0.0
+  web: registry.bank.internal/sovera/web:1.0.0
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 3
+  resources:
+    requests: {cpu: 500m, memory: 512Mi}
+    limits: {cpu: "2", memory: 1Gi}
+  autoscaling: {enabled: true, minReplicas: 3, maxReplicas: 12, targetCPU: 70}
+  env:
+    SOVERA_ENV: prod
+    SOVERA_AUTH_MODE: oidc
+    SOVERA_OIDC_ISSUER: https://sso.bank.internal/realms/sovera
+    SOVERA_OIDC_AUDIENCE: sovera-console
+    SOVERA_POLICY_ENGINE: opa
+    SOVERA_OPA_URL: http://localhost:8181        # OPA runs as a sidecar
+    SOVERA_CHAOS_ENABLED: "false"
+    SOVERA_SEED_DEMO_DATA: "false"
+  # Secret must define SOVERA_DATABASE_URL, SOVERA_REDIS_URL, SOVERA_JWT_SECRET (and upstream keys)
+  existingSecret: sovera-secrets
+
+opa:
+  image: openpolicyagent/opa:1.4.2
+  policyConfigMap: sovera-policies   # kubectl create configmap sovera-policies --from-file=policies/sovera/routing.rego
+
+web:
+  replicas: 2
+
+ingress:
+  enabled: true
+  className: nginx
+  host: sovera.bank.internal
+  tls: {secretName: sovera-tls}

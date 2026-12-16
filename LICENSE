@@ -1,0 +1,8 @@
+Copyright (c) 2026 Feuji Software Solutions. All rights reserved.
+
+This software and associated documentation ("SOVERA") are proprietary and confidential.
+No part may be copied, modified, distributed or used except under a written licence
+agreement with Feuji Software Solutions.
+
+Third-party open-source components remain under their own licences (see
+backend/requirements.txt and frontend/package.json).
